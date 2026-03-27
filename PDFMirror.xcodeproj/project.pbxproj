@@ -1,0 +1,737 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		026B4C8AFB33BC4174166D8D /* AppIcon20x20.png in Resources */ = {isa = PBXBuildFile; fileRef = 3FC29AA6F60485D9BA1A2DA2 /* AppIcon20x20.png */; };
+		060A01D117509DEDD967A92B /* MacPDFView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30ECFB80FCB6A8294A15FE76 /* MacPDFView.swift */; };
+		0757714BC3629D40A030830F /* AppIcon20x20@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = C4423869455C5764035B12C2 /* AppIcon20x20@3x.png */; };
+		096C87998AF110078132577B /* AppIcon76x76.png in Resources */ = {isa = PBXBuildFile; fileRef = 21242ECB91FE68780A618C39 /* AppIcon76x76.png */; };
+		0B44417B5FFBB2BCD2A2E9A4 /* PDFMirrorShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0B820670FB28B7E53A2B1DE8 /* PDFMirrorShared.framework */; };
+		14AD18368077A473089E5A88 /* AppIcon1024.png in Resources */ = {isa = PBXBuildFile; fileRef = 7331E0208DCEFBC860F2911A /* AppIcon1024.png */; };
+		16D3C43F93D11E3157C3FF89 /* AppIcon83.5x83.5@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 0FE34037FE40E9229B0C6A7A /* AppIcon83.5x83.5@2x.png */; };
+		1C6AB8A171AA11DD4717AFDE /* AppIcon29x29@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 51B80B834E2A40CC8EB9068B /* AppIcon29x29@2x.png */; };
+		3125C95B43E543D016B30484 /* AppIcon60x60@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 5120DCD4E5B4D16FD478CF80 /* AppIcon60x60@2x.png */; };
+		32B7007480DC08AA8C1874A9 /* AppIcon20x20@2x-iphone.png in Resources */ = {isa = PBXBuildFile; fileRef = 97A8DA091DCF46D0A46DA1D7 /* AppIcon20x20@2x-iphone.png */; };
+		44047CF8469638A7AB7B2C69 /* PDFMirrorShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0B820670FB28B7E53A2B1DE8 /* PDFMirrorShared.framework */; };
+		4910B17B2F44116BFB73E19E /* IPadRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 683AE8C82CC8264116CB362E /* IPadRootView.swift */; };
+		4E97B253747333BF7E809B8A /* AppIcon76x76@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 3F43C7E7B67827B7F929E78C /* AppIcon76x76@2x.png */; };
+		55A269E132E4F98F8DED62DF /* PDFMirrorPadApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CC96F19532109D4FCC45174 /* PDFMirrorPadApp.swift */; };
+		58B446A01259F58EFADE85E6 /* PDFMirrorShared.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0B820670FB28B7E53A2B1DE8 /* PDFMirrorShared.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		6168BFC8DBED516F0D988514 /* AppIcon29x29.png in Resources */ = {isa = PBXBuildFile; fileRef = D1DE3984338712207A8B10D0 /* AppIcon29x29.png */; };
+		6DDB8BEDA82B78610DC58ED4 /* PDFMirrorCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF757DE79FD2851E822BA8C /* PDFMirrorCore.swift */; };
+		765F695D4BA5706C9BE5043A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4988E6D129D86D06708E5947 /* Assets.xcassets */; };
+		785226601749FA3FDCF6C469 /* AppIcon40x40@2x-iphone.png in Resources */ = {isa = PBXBuildFile; fileRef = DFB79A59A6A4EB5779429169 /* AppIcon40x40@2x-iphone.png */; };
+		8A53E1F844A0536F1CF86BCD /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 601966848159A4F489951318 /* Assets.xcassets */; };
+		933224919A5E58C9D7A1A97C /* AnnotationOverlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D073BDC45F6F71FA6E560A91 /* AnnotationOverlayController.swift */; };
+		95D06939463C42D376B1730F /* MacHostViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C60DBAA1D7105FCF71B7C101 /* MacHostViewModel.swift */; };
+		96C069314F17341C19BBD14B /* AppIcon20x20@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = A7642369EC431FCB6994708B /* AppIcon20x20@2x.png */; };
+		AB9CE68075C409C781851196 /* AppIcon40x40@2x.png in Resources */ = {isa = PBXBuildFile; fileRef = 939BA98667D0AAF6C7EAAB40 /* AppIcon40x40@2x.png */; };
+		AC7AB679572BBAE69A3D031F /* AppIcon29x29@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 58FB1CB243120994E4CF13BB /* AppIcon29x29@3x.png */; };
+		B79DA1AF573AF6F7020D9513 /* ImmersiveRootContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 544154E1E9FC8F4538BDDF40 /* ImmersiveRootContainer.swift */; };
+		CD243F1BF9AEA9F20969E630 /* AppIcon60x60@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = C26D24640DDAFE9943A51A04 /* AppIcon60x60@3x.png */; };
+		D3196DC1B6D035CC13B2B3C2 /* IPadClientViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C50A0926C5B23EDE48F105D /* IPadClientViewModel.swift */; };
+		D535F5AF06827E7EB00811FD /* PDFMirrorMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 642B5669038DE97D20D3EAD5 /* PDFMirrorMacApp.swift */; };
+		D7D9355556E85A4E16B6C5B4 /* PDFMirrorShared.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0B820670FB28B7E53A2B1DE8 /* PDFMirrorShared.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		E2E81A7E576BAEF6BB1A9AED /* MacMenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79D942DF3C74943277637CB3 /* MacMenuBarView.swift */; };
+		E5F4B2161886BCC63B82B3BB /* AppIcon40x40.png in Resources */ = {isa = PBXBuildFile; fileRef = 7876B25436F2F66FCC3A3547 /* AppIcon40x40.png */; };
+		E99D699205BCC465D3AB5459 /* AppIcon40x40@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = 98F87F40BB3A51ECE18B2D6F /* AppIcon40x40@3x.png */; };
+		F28D4AB98B044C46C9989A4D /* IPadPDFView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D739124A67D1ACE1E11C06DC /* IPadPDFView.swift */; };
+		F859EBD4038C33F6E2E7EB47 /* AppIcon29x29@2x-iphone.png in Resources */ = {isa = PBXBuildFile; fileRef = 719802E564DB9558725CDC6D /* AppIcon29x29@2x-iphone.png */; };
+		F96D39A2F85F1BFE37C25697 /* FileChangeMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEB81EF30EAC96D1BAEA0AB4 /* FileChangeMonitor.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		4B4DEBBDB0C06D0F079E1E43 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 88058E3F2E967F4DCC050C5C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 52BFC225DDE60FD1D70FEB1F;
+			remoteInfo = PDFMirrorShared;
+		};
+		56C98432E2BAB157B28AAAF7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 88058E3F2E967F4DCC050C5C /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 52BFC225DDE60FD1D70FEB1F;
+			remoteInfo = PDFMirrorShared;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		66D20DAE7AF9B8F89CA29F5A /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				D7D9355556E85A4E16B6C5B4 /* PDFMirrorShared.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9E421E1FA24BA2D13E4BD38B /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				58B446A01259F58EFADE85E6 /* PDFMirrorShared.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0B820670FB28B7E53A2B1DE8 /* PDFMirrorShared.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = PDFMirrorShared.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		0FE34037FE40E9229B0C6A7A /* AppIcon83.5x83.5@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon83.5x83.5@2x.png"; sourceTree = "<group>"; };
+		19E6EB557840BDA166728C79 /* PDFMirrorMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PDFMirrorMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		1C50A0926C5B23EDE48F105D /* IPadClientViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadClientViewModel.swift; sourceTree = "<group>"; };
+		21242ECB91FE68780A618C39 /* AppIcon76x76.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = AppIcon76x76.png; sourceTree = "<group>"; };
+		30ECFB80FCB6A8294A15FE76 /* MacPDFView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPDFView.swift; sourceTree = "<group>"; };
+		36658458FC124ECD84DCA0B6 /* PDFMirrorPad.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PDFMirrorPad.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3F43C7E7B67827B7F929E78C /* AppIcon76x76@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon76x76@2x.png"; sourceTree = "<group>"; };
+		3FC29AA6F60485D9BA1A2DA2 /* AppIcon20x20.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = AppIcon20x20.png; sourceTree = "<group>"; };
+		4988E6D129D86D06708E5947 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5120DCD4E5B4D16FD478CF80 /* AppIcon60x60@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon60x60@2x.png"; sourceTree = "<group>"; };
+		51B80B834E2A40CC8EB9068B /* AppIcon29x29@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon29x29@2x.png"; sourceTree = "<group>"; };
+		544154E1E9FC8F4538BDDF40 /* ImmersiveRootContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImmersiveRootContainer.swift; sourceTree = "<group>"; };
+		58FB1CB243120994E4CF13BB /* AppIcon29x29@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon29x29@3x.png"; sourceTree = "<group>"; };
+		601966848159A4F489951318 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		642B5669038DE97D20D3EAD5 /* PDFMirrorMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFMirrorMacApp.swift; sourceTree = "<group>"; };
+		683AE8C82CC8264116CB362E /* IPadRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadRootView.swift; sourceTree = "<group>"; };
+		719802E564DB9558725CDC6D /* AppIcon29x29@2x-iphone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon29x29@2x-iphone.png"; sourceTree = "<group>"; };
+		7331E0208DCEFBC860F2911A /* AppIcon1024.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = AppIcon1024.png; sourceTree = "<group>"; };
+		7876B25436F2F66FCC3A3547 /* AppIcon40x40.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = AppIcon40x40.png; sourceTree = "<group>"; };
+		79D942DF3C74943277637CB3 /* MacMenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacMenuBarView.swift; sourceTree = "<group>"; };
+		7CF757DE79FD2851E822BA8C /* PDFMirrorCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFMirrorCore.swift; sourceTree = "<group>"; };
+		939BA98667D0AAF6C7EAAB40 /* AppIcon40x40@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon40x40@2x.png"; sourceTree = "<group>"; };
+		97A8DA091DCF46D0A46DA1D7 /* AppIcon20x20@2x-iphone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon20x20@2x-iphone.png"; sourceTree = "<group>"; };
+		98F87F40BB3A51ECE18B2D6F /* AppIcon40x40@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon40x40@3x.png"; sourceTree = "<group>"; };
+		9CC96F19532109D4FCC45174 /* PDFMirrorPadApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PDFMirrorPadApp.swift; sourceTree = "<group>"; };
+		A7642369EC431FCB6994708B /* AppIcon20x20@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon20x20@2x.png"; sourceTree = "<group>"; };
+		BEB81EF30EAC96D1BAEA0AB4 /* FileChangeMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileChangeMonitor.swift; sourceTree = "<group>"; };
+		C26D24640DDAFE9943A51A04 /* AppIcon60x60@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon60x60@3x.png"; sourceTree = "<group>"; };
+		C4423869455C5764035B12C2 /* AppIcon20x20@3x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon20x20@3x.png"; sourceTree = "<group>"; };
+		C60DBAA1D7105FCF71B7C101 /* MacHostViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacHostViewModel.swift; sourceTree = "<group>"; };
+		D073BDC45F6F71FA6E560A91 /* AnnotationOverlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnnotationOverlayController.swift; sourceTree = "<group>"; };
+		D1DE3984338712207A8B10D0 /* AppIcon29x29.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = AppIcon29x29.png; sourceTree = "<group>"; };
+		D739124A67D1ACE1E11C06DC /* IPadPDFView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadPDFView.swift; sourceTree = "<group>"; };
+		DFB79A59A6A4EB5779429169 /* AppIcon40x40@2x-iphone.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon40x40@2x-iphone.png"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		490CD57D6E5F4B8EB5ED4001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0B44417B5FFBB2BCD2A2E9A4 /* PDFMirrorShared.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		78A7DBC4C702BAD4C21839C4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				44047CF8469638A7AB7B2C69 /* PDFMirrorShared.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		3D8D811152DCD7B39E085710 /* iPadApp */ = {
+			isa = PBXGroup;
+			children = (
+				D073BDC45F6F71FA6E560A91 /* AnnotationOverlayController.swift */,
+				544154E1E9FC8F4538BDDF40 /* ImmersiveRootContainer.swift */,
+				1C50A0926C5B23EDE48F105D /* IPadClientViewModel.swift */,
+				D739124A67D1ACE1E11C06DC /* IPadPDFView.swift */,
+				683AE8C82CC8264116CB362E /* IPadRootView.swift */,
+				9CC96F19532109D4FCC45174 /* PDFMirrorPadApp.swift */,
+			);
+			name = iPadApp;
+			path = Sources/iPadApp;
+			sourceTree = "<group>";
+		};
+		41D1246E1256D6237812207E /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				7CF757DE79FD2851E822BA8C /* PDFMirrorCore.swift */,
+			);
+			name = Shared;
+			path = Sources/Shared;
+			sourceTree = "<group>";
+		};
+		524AB698BEA7AC5C9886F900 /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				601966848159A4F489951318 /* Assets.xcassets */,
+			);
+			name = Mac;
+			path = Resources/Mac;
+			sourceTree = "<group>";
+		};
+		67CFC7051FB3F12131C7547A /* AppIcons */ = {
+			isa = PBXGroup;
+			children = (
+				3FC29AA6F60485D9BA1A2DA2 /* AppIcon20x20.png */,
+				97A8DA091DCF46D0A46DA1D7 /* AppIcon20x20@2x-iphone.png */,
+				A7642369EC431FCB6994708B /* AppIcon20x20@2x.png */,
+				C4423869455C5764035B12C2 /* AppIcon20x20@3x.png */,
+				D1DE3984338712207A8B10D0 /* AppIcon29x29.png */,
+				719802E564DB9558725CDC6D /* AppIcon29x29@2x-iphone.png */,
+				51B80B834E2A40CC8EB9068B /* AppIcon29x29@2x.png */,
+				58FB1CB243120994E4CF13BB /* AppIcon29x29@3x.png */,
+				7876B25436F2F66FCC3A3547 /* AppIcon40x40.png */,
+				DFB79A59A6A4EB5779429169 /* AppIcon40x40@2x-iphone.png */,
+				939BA98667D0AAF6C7EAAB40 /* AppIcon40x40@2x.png */,
+				98F87F40BB3A51ECE18B2D6F /* AppIcon40x40@3x.png */,
+				5120DCD4E5B4D16FD478CF80 /* AppIcon60x60@2x.png */,
+				C26D24640DDAFE9943A51A04 /* AppIcon60x60@3x.png */,
+				21242ECB91FE68780A618C39 /* AppIcon76x76.png */,
+				3F43C7E7B67827B7F929E78C /* AppIcon76x76@2x.png */,
+				0FE34037FE40E9229B0C6A7A /* AppIcon83.5x83.5@2x.png */,
+				7331E0208DCEFBC860F2911A /* AppIcon1024.png */,
+			);
+			name = AppIcons;
+			path = Resources/iPad/AppIcons;
+			sourceTree = "<group>";
+		};
+		747DAFD2FC44D685BB8A2205 = {
+			isa = PBXGroup;
+			children = (
+				67CFC7051FB3F12131C7547A /* AppIcons */,
+				F5382E6CFB7A8868244ED22D /* iPad */,
+				3D8D811152DCD7B39E085710 /* iPadApp */,
+				524AB698BEA7AC5C9886F900 /* Mac */,
+				A7757E91F3F0CE209BC4BA1D /* MacApp */,
+				41D1246E1256D6237812207E /* Shared */,
+				9E8623405080856D49FB704C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		9E8623405080856D49FB704C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				19E6EB557840BDA166728C79 /* PDFMirrorMac.app */,
+				36658458FC124ECD84DCA0B6 /* PDFMirrorPad.app */,
+				0B820670FB28B7E53A2B1DE8 /* PDFMirrorShared.framework */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A7757E91F3F0CE209BC4BA1D /* MacApp */ = {
+			isa = PBXGroup;
+			children = (
+				BEB81EF30EAC96D1BAEA0AB4 /* FileChangeMonitor.swift */,
+				C60DBAA1D7105FCF71B7C101 /* MacHostViewModel.swift */,
+				79D942DF3C74943277637CB3 /* MacMenuBarView.swift */,
+				30ECFB80FCB6A8294A15FE76 /* MacPDFView.swift */,
+				642B5669038DE97D20D3EAD5 /* PDFMirrorMacApp.swift */,
+			);
+			name = MacApp;
+			path = Sources/MacApp;
+			sourceTree = "<group>";
+		};
+		F5382E6CFB7A8868244ED22D /* iPad */ = {
+			isa = PBXGroup;
+			children = (
+				4988E6D129D86D06708E5947 /* Assets.xcassets */,
+			);
+			name = iPad;
+			path = Resources/iPad;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		52BFC225DDE60FD1D70FEB1F /* PDFMirrorShared */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F0D1F79DA7A2A44C9666F5EC /* Build configuration list for PBXNativeTarget "PDFMirrorShared" */;
+			buildPhases = (
+				EBDC79209BAC2818D94DB435 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PDFMirrorShared;
+			packageProductDependencies = (
+			);
+			productName = PDFMirrorShared;
+			productReference = 0B820670FB28B7E53A2B1DE8 /* PDFMirrorShared.framework */;
+			productType = "com.apple.product-type.framework";
+		};
+		A34F3BB4D41D3814EF8F31F8 /* PDFMirrorPad */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6D9165500E2E7D252ABA3865 /* Build configuration list for PBXNativeTarget "PDFMirrorPad" */;
+			buildPhases = (
+				84856A749B8086FC6191E3D8 /* Sources */,
+				006E662A2A190CA9F0849895 /* Resources */,
+				490CD57D6E5F4B8EB5ED4001 /* Frameworks */,
+				9E421E1FA24BA2D13E4BD38B /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				75591617A992C0CF5A0D5CD9 /* PBXTargetDependency */,
+			);
+			name = PDFMirrorPad;
+			packageProductDependencies = (
+			);
+			productName = PDFMirrorPad;
+			productReference = 36658458FC124ECD84DCA0B6 /* PDFMirrorPad.app */;
+			productType = "com.apple.product-type.application";
+		};
+		EB4878A3A0D5200787F1D9D9 /* PDFMirrorMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7D80D9EB9D122F12491D11C6 /* Build configuration list for PBXNativeTarget "PDFMirrorMac" */;
+			buildPhases = (
+				1FA069E4C4B0F0580ECE93B3 /* Sources */,
+				7DAD357FB79D59681C61701D /* Resources */,
+				78A7DBC4C702BAD4C21839C4 /* Frameworks */,
+				66D20DAE7AF9B8F89CA29F5A /* Embed Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				46767936E8A4166989A7F7D8 /* PBXTargetDependency */,
+			);
+			name = PDFMirrorMac;
+			packageProductDependencies = (
+			);
+			productName = PDFMirrorMac;
+			productReference = 19E6EB557840BDA166728C79 /* PDFMirrorMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		88058E3F2E967F4DCC050C5C /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					A34F3BB4D41D3814EF8F31F8 = {
+						DevelopmentTeam = SJ9LB2ZUC2;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 71AEFCCA317DA17C2EED0C25 /* Build configuration list for PBXProject "PDFMirror" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 747DAFD2FC44D685BB8A2205;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 9E8623405080856D49FB704C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				EB4878A3A0D5200787F1D9D9 /* PDFMirrorMac */,
+				A34F3BB4D41D3814EF8F31F8 /* PDFMirrorPad */,
+				52BFC225DDE60FD1D70FEB1F /* PDFMirrorShared */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		006E662A2A190CA9F0849895 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				14AD18368077A473089E5A88 /* AppIcon1024.png in Resources */,
+				026B4C8AFB33BC4174166D8D /* AppIcon20x20.png in Resources */,
+				32B7007480DC08AA8C1874A9 /* AppIcon20x20@2x-iphone.png in Resources */,
+				96C069314F17341C19BBD14B /* AppIcon20x20@2x.png in Resources */,
+				0757714BC3629D40A030830F /* AppIcon20x20@3x.png in Resources */,
+				6168BFC8DBED516F0D988514 /* AppIcon29x29.png in Resources */,
+				F859EBD4038C33F6E2E7EB47 /* AppIcon29x29@2x-iphone.png in Resources */,
+				1C6AB8A171AA11DD4717AFDE /* AppIcon29x29@2x.png in Resources */,
+				AC7AB679572BBAE69A3D031F /* AppIcon29x29@3x.png in Resources */,
+				E5F4B2161886BCC63B82B3BB /* AppIcon40x40.png in Resources */,
+				785226601749FA3FDCF6C469 /* AppIcon40x40@2x-iphone.png in Resources */,
+				AB9CE68075C409C781851196 /* AppIcon40x40@2x.png in Resources */,
+				E99D699205BCC465D3AB5459 /* AppIcon40x40@3x.png in Resources */,
+				3125C95B43E543D016B30484 /* AppIcon60x60@2x.png in Resources */,
+				CD243F1BF9AEA9F20969E630 /* AppIcon60x60@3x.png in Resources */,
+				096C87998AF110078132577B /* AppIcon76x76.png in Resources */,
+				4E97B253747333BF7E809B8A /* AppIcon76x76@2x.png in Resources */,
+				16D3C43F93D11E3157C3FF89 /* AppIcon83.5x83.5@2x.png in Resources */,
+				765F695D4BA5706C9BE5043A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7DAD357FB79D59681C61701D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8A53E1F844A0536F1CF86BCD /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1FA069E4C4B0F0580ECE93B3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F96D39A2F85F1BFE37C25697 /* FileChangeMonitor.swift in Sources */,
+				95D06939463C42D376B1730F /* MacHostViewModel.swift in Sources */,
+				E2E81A7E576BAEF6BB1A9AED /* MacMenuBarView.swift in Sources */,
+				060A01D117509DEDD967A92B /* MacPDFView.swift in Sources */,
+				D535F5AF06827E7EB00811FD /* PDFMirrorMacApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		84856A749B8086FC6191E3D8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				933224919A5E58C9D7A1A97C /* AnnotationOverlayController.swift in Sources */,
+				D3196DC1B6D035CC13B2B3C2 /* IPadClientViewModel.swift in Sources */,
+				F28D4AB98B044C46C9989A4D /* IPadPDFView.swift in Sources */,
+				4910B17B2F44116BFB73E19E /* IPadRootView.swift in Sources */,
+				B79DA1AF573AF6F7020D9513 /* ImmersiveRootContainer.swift in Sources */,
+				55A269E132E4F98F8DED62DF /* PDFMirrorPadApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EBDC79209BAC2818D94DB435 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6DDB8BEDA82B78610DC58ED4 /* PDFMirrorCore.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		46767936E8A4166989A7F7D8 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 52BFC225DDE60FD1D70FEB1F /* PDFMirrorShared */;
+			targetProxy = 56C98432E2BAB157B28AAAF7 /* PBXContainerItemProxy */;
+		};
+		75591617A992C0CF5A0D5CD9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 52BFC225DDE60FD1D70FEB1F /* PDFMirrorShared */;
+			targetProxy = 4B4DEBBDB0C06D0F079E1E43 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		090DD54FBE0445446F1C330D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.shared;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		0F29FFDDDB4E93D4E3DE0ABB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_IDENTITY = "";
+				CURRENT_PROJECT_VERSION = 1;
+				DEFINES_MODULE = YES;
+				DYLIB_COMPATIBILITY_VERSION = 1;
+				DYLIB_CURRENT_VERSION = 1;
+				DYLIB_INSTALL_NAME_BASE = "@rpath";
+				GENERATE_INFOPLIST_FILE = YES;
+				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.shared;
+				SDKROOT = auto;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		167C174588CE4A0300F0B4EA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = SJ9LB2ZUC2;
+				INFOPLIST_FILE = Resources/iPad/Info.plist;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.pad;
+				PRODUCT_NAME = "PDF Mirror";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		34AE79F6786CFB6C785C1E7F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = SJ9LB2ZUC2;
+				INFOPLIST_FILE = Resources/iPad/Info.plist;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIStatusBarHidden = YES;
+				INFOPLIST_KEY_UIViewControllerBasedStatusBarAppearance = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.pad;
+				PRODUCT_NAME = "PDF Mirror";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = YES;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		5B6B5AAD16C83D51362A2548 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		5F7D65B79D84F371B112EA88 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = Resources/Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.mac;
+				PRODUCT_NAME = "PDF Mirror Mac";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		63B1913869D934A57D4114E9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		C58CF3417CD20303374D1610 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = Resources/Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.mac;
+				PRODUCT_NAME = "PDF Mirror Mac";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		6D9165500E2E7D252ABA3865 /* Build configuration list for PBXNativeTarget "PDFMirrorPad" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				34AE79F6786CFB6C785C1E7F /* Debug */,
+				167C174588CE4A0300F0B4EA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		71AEFCCA317DA17C2EED0C25 /* Build configuration list for PBXProject "PDFMirror" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5B6B5AAD16C83D51362A2548 /* Debug */,
+				63B1913869D934A57D4114E9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7D80D9EB9D122F12491D11C6 /* Build configuration list for PBXNativeTarget "PDFMirrorMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5F7D65B79D84F371B112EA88 /* Debug */,
+				C58CF3417CD20303374D1610 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F0D1F79DA7A2A44C9666F5EC /* Build configuration list for PBXNativeTarget "PDFMirrorShared" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				090DD54FBE0445446F1C330D /* Debug */,
+				0F29FFDDDB4E93D4E3DE0ABB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 88058E3F2E967F4DCC050C5C /* Project object */;
+}
