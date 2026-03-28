@@ -9,6 +9,10 @@ import UIKit
 
 @MainActor
 final class IPadClientViewModel: ObservableObject {
+    private enum AutoConnectPreference {
+        static let preferredHostNameKey = "PDFMirrorPad.preferredHostName"
+    }
+
     enum InkColorOption: String, CaseIterable, Identifiable {
         case red
         case blue
@@ -61,7 +65,7 @@ final class IPadClientViewModel: ObservableObject {
     @Published var hasUnsavedInk = false
     @Published var isSaving = false
     @Published var appTitle = "PDF Mirror"
-    @Published var isDrawingModeEnabled = true
+    @Published var isDrawingModeEnabled = false
     @Published var selectedInkColor: InkColorOption = .red
     @Published var selectedInkWidth: InkWidthOption = .medium
     @Published var isEraserEnabled = false
@@ -71,12 +75,18 @@ final class IPadClientViewModel: ObservableObject {
     let overlayController = AnnotationOverlayController()
 
     private let identityStore = DeviceIdentityStore(namespace: "PDFMirrorPad")
+    private let defaults = UserDefaults.standard
     private let shouldAutoConnect = ProcessInfo.processInfo.environment["PDFMIRROR_AUTO_CONNECT"] == "1"
     private let shouldAutoConfirmPairing = ProcessInfo.processInfo.environment["PDFMIRROR_AUTO_CONFIRM_PAIRING"] == "1"
     private var cancellables: Set<AnyCancellable> = []
     private var currentSnapshot: DocumentSnapshotPayload?
     private var savedLayer: AnnotationLayer?
     private var attemptedAutoConnectHostID: String?
+
+    private var preferredHostName: String? {
+        get { defaults.string(forKey: AutoConnectPreference.preferredHostNameKey) }
+        set { defaults.set(newValue, forKey: AutoConnectPreference.preferredHostNameKey) }
+    }
 
     init() {
         let deviceName = UIDevice.current.name
@@ -183,12 +193,18 @@ final class IPadClientViewModel: ObservableObject {
     }
 
     func toggleDrawingMode() {
-        isDrawingModeEnabled.toggle()
-        overlayController.setInkInteractionEnabled(isDrawingModeEnabled)
+        setDrawingModeEnabled(!isDrawingModeEnabled)
     }
 
     func disconnectFromHost() {
         syncService.disconnect()
+        attemptedAutoConnectHostID = nil
+        setDrawingModeEnabled(false)
+    }
+
+    func resumeAutoConnectIfNeeded() {
+        attemptedAutoConnectHostID = nil
+        autoConnectIfNeeded(with: availableHosts)
     }
 
     private func wireSync() {
@@ -219,6 +235,7 @@ final class IPadClientViewModel: ObservableObject {
                 guard let self else { return }
                 if host != nil {
                     self.pairingSubmitted = false
+                    self.preferredHostName = host?.name
                 }
             }
             .store(in: &cancellables)
@@ -265,6 +282,7 @@ final class IPadClientViewModel: ObservableObject {
         fileName = snapshot.fileName
         document = PDFDocument(data: snapshot.pdfData)
         overlayController.loadPersistedLayer(snapshot.annotationLayer, documentID: snapshot.documentID)
+        setDrawingModeEnabled(false)
         hasUnsavedInk = false
         isSaving = false
         canUndoInk = false
@@ -285,15 +303,27 @@ final class IPadClientViewModel: ObservableObject {
         savedLayer = committed.annotationLayer
         document = PDFDocument(data: snapshot.pdfData)
         overlayController.loadPersistedLayer(committed.annotationLayer, documentID: committed.documentID)
+        setDrawingModeEnabled(false)
         hasUnsavedInk = false
         isSaving = false
         canUndoInk = false
     }
 
+    private func setDrawingModeEnabled(_ isEnabled: Bool) {
+        isDrawingModeEnabled = isEnabled
+        overlayController.setInkInteractionEnabled(isEnabled)
+    }
+
     private func autoConnectIfNeeded(with hosts: [DiscoveredHost]) {
-        guard shouldAutoConnect, document == nil, pairingCode == nil else { return }
+        guard pairingCode == nil else { return }
+
+        let preferredHost = preferredHostName.flatMap { preferredHostName in
+            hosts.first { $0.name == preferredHostName }
+        }
+        let fallbackHost = shouldAutoConnect && hosts.count == 1 ? hosts.first : nil
+
+        guard let host = preferredHost ?? fallbackHost else { return }
         guard attemptedAutoConnectHostID == nil else { return }
-        guard hosts.count == 1, let host = hosts.first else { return }
         attemptedAutoConnectHostID = host.id
         connect(to: host)
     }

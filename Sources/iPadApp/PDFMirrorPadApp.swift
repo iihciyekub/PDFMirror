@@ -36,6 +36,10 @@ final class PDFMirrorPadSceneDelegate: UIResponder, UIWindowSceneDelegate {
         viewModel.disconnectFromHost()
     }
 
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        viewModel.resumeAutoConnectIfNeeded()
+    }
+
     func sceneDidDisconnect(_ scene: UIScene) {
         viewModel.disconnectFromHost()
     }

@@ -188,6 +188,7 @@ struct IPadPDFView: UIViewRepresentable {
         pdfView.isInMarkupMode = isDrawingModeEnabled
         pdfView.pageOverlayViewProvider = overlayController
         overlayController.attach(pdfView: pdfView)
+        overlayController.setInkInteractionEnabled(isDrawingModeEnabled)
         context.coordinator.startObserving(pdfView: pdfView)
         pdfView.document = document
         pdfView.resetPreferredScale()
@@ -210,6 +211,7 @@ struct IPadPDFView: UIViewRepresentable {
         uiView.isInMarkupMode = isDrawingModeEnabled
         uiView.pageOverlayViewProvider = overlayController
         overlayController.attach(pdfView: uiView)
+        overlayController.setInkInteractionEnabled(isDrawingModeEnabled)
         context.coordinator.startObserving(pdfView: uiView)
         (uiView as? FullScreenPDFView)?.prepareForImmersiveDisplay()
     }
