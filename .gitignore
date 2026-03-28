@@ -10,9 +10,9 @@ SmokeTest/
 *.xcuserstate
 xcuserdata/
 PDFMirror.xcodeproj/xcuserdata/
+PDFMirror.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
 
 # Generated packages
 *.ipa
 *.dmg
 *.zip
-
