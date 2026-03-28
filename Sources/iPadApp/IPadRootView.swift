@@ -207,37 +207,6 @@ struct IPadRootView: View {
                     .buttonStyle(.bordered)
                     .disabled(!viewModel.isDrawingModeEnabled || !viewModel.canUndoInk)
 
-                    Button {
-                        viewModel.toggleEraser()
-                        revealChromeTemporarily(duration: 6)
-                    } label: {
-                        Image(systemName: viewModel.isEraserEnabled ? "eraser.fill" : "pencil.tip.crop.circle.badge.minus")
-                            .frame(width: 18, height: 18)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(viewModel.isEraserEnabled ? .orange : nil)
-                    .disabled(!viewModel.isDrawingModeEnabled)
-
-                    HStack(spacing: 8) {
-                        ForEach(IPadClientViewModel.InkColorOption.allCases) { color in
-                            Button {
-                                viewModel.selectInkColor(color)
-                                revealChromeTemporarily(duration: 6)
-                            } label: {
-                                Circle()
-                                    .fill(Color(uiColor: color.uiColor))
-                                    .frame(width: 22, height: 22)
-                                    .overlay {
-                                        Circle()
-                                            .strokeBorder(.white.opacity(color == viewModel.selectedInkColor ? 1 : 0.35), lineWidth: color == viewModel.selectedInkColor ? 3 : 1)
-                                    }
-                            }
-                            .buttonStyle(.plain)
-                            .disabled(!viewModel.isDrawingModeEnabled)
-                        }
-                    }
-                    .padding(.horizontal, 4)
-
                     Menu {
                         Button(role: .destructive) {
                             pendingClearAction = .currentPage
@@ -250,15 +219,8 @@ struct IPadRootView: View {
                         } label: {
                             Label("Clear All Ink", systemImage: "trash")
                         }
-
-                        ForEach(IPadClientViewModel.InkWidthOption.allCases) { width in
-                            Button(width.title) {
-                                viewModel.selectInkWidth(width)
-                                revealChromeTemporarily(duration: 6)
-                            }
-                        }
                     } label: {
-                        Label(viewModel.selectedInkWidth.title, systemImage: "line.3.horizontal.decrease.circle")
+                        Label("Clear", systemImage: "trash")
                     }
                     .buttonStyle(.bordered)
                     .disabled(!viewModel.isDrawingModeEnabled)

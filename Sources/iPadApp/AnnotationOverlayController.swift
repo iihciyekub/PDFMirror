@@ -56,7 +56,7 @@ private final class AnnotationCanvasView: PKCanvasView {
 }
 
 @MainActor
-final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate {
+final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate, PKToolPickerObserver {
     var onCanvasDirtyChange: ((Bool) -> Void)?
     var onUndoAvailabilityChange: ((Bool) -> Void)?
 
@@ -162,6 +162,14 @@ final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate {
         activateCanvas(canvasView)
     }
 
+    func toolPickerSelectedToolDidChange(_ toolPicker: PKToolPicker) {
+        syncStateFromActiveCanvas()
+    }
+
+    func toolPickerSelectedToolItemDidChange(_ toolPicker: PKToolPicker) {
+        syncStateFromActiveCanvas()
+    }
+
     func setInkColor(_ color: UIColor) {
         activeInkColor = color
         usesEraser = false
@@ -249,12 +257,31 @@ final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate {
         if let previousCanvas {
             toolPicker.removeObserver(previousCanvas)
         }
+        if activeToolPicker !== toolPicker {
+            activeToolPicker?.removeObserver(self)
+            toolPicker.addObserver(self)
+        }
         activeToolPicker = toolPicker
-        canvas.tool = currentTool
+        canvas.tool = previousCanvas?.tool ?? currentTool
         toolPicker.addObserver(canvas)
         toolPicker.setVisible(true, forFirstResponder: canvas)
         canvas.becomeFirstResponder()
         refreshCanvasState()
+    }
+
+    private func syncStateFromActiveCanvas() {
+        guard let tool = activeCanvas?.tool else { return }
+
+        if let inkingTool = tool as? PKInkingTool {
+            activeInkColor = inkingTool.color
+            activeInkWidth = inkingTool.width
+            usesEraser = false
+            return
+        }
+
+        if tool is PKEraserTool {
+            usesEraser = true
+        }
     }
 }
 
