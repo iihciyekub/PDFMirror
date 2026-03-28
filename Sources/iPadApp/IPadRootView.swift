@@ -207,20 +207,18 @@ struct IPadRootView: View {
                     .buttonStyle(.bordered)
                     .disabled(!viewModel.isDrawingModeEnabled || !viewModel.canUndoInk)
 
-                    Menu {
-                        Button(role: .destructive) {
-                            pendingClearAction = .currentPage
-                        } label: {
-                            Label("Clear This Page", systemImage: "document.badge.xmark")
-                        }
-
-                        Button(role: .destructive) {
-                            pendingClearAction = .allInk
-                        } label: {
-                            Label("Clear All Ink", systemImage: "trash")
-                        }
+                    Button {
+                        pendingClearAction = .currentPage
                     } label: {
-                        Label("Clear", systemImage: "trash")
+                        Label("Clear Page", systemImage: "document.badge.xmark")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!viewModel.isDrawingModeEnabled)
+
+                    Button {
+                        pendingClearAction = .allInk
+                    } label: {
+                        Label("Clear All", systemImage: "trash")
                     }
                     .buttonStyle(.bordered)
                     .disabled(!viewModel.isDrawingModeEnabled)
