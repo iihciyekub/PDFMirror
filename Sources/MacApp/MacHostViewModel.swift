@@ -180,6 +180,13 @@ final class MacHostViewModel: ObservableObject {
         let connectedCount = connectedPeers.count
         let pendingCount = pendingPairings.count
 
+        if connectedCount > 1 {
+            return "\(connectedCount) devices connected"
+        }
+        if let peer = connectedPeers.first {
+            return "\(peer.name) connected"
+        }
+
         switch syncConnectionState {
         case .unpaired:
             return "Not running"
@@ -194,12 +201,6 @@ final class MacHostViewModel: ObservableObject {
             }
             return "Pairing in progress"
         case .connectedViewing:
-            if connectedCount > 1 {
-                return "\(connectedCount) devices connected"
-            }
-            if let peer = connectedPeers.first {
-                return "\(peer.name) connected"
-            }
             return "Connected"
         case .unsavedAnnotations:
             return "Client has unsaved ink"
@@ -274,7 +275,6 @@ final class MacHostViewModel: ObservableObject {
         syncService.$lastError
             .receive(on: DispatchQueue.main)
             .sink { [weak self] error in
-                guard let error else { return }
                 self?.fileError = error
             }
             .store(in: &cancellables)

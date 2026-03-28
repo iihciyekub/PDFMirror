@@ -106,6 +106,10 @@ final class IPadClientViewModel: ObservableObject {
         syncService.sendAnnotationUpload(payload)
     }
 
+    func disconnectFromHost() {
+        syncService.disconnect()
+    }
+
     private func wireSync() {
         syncService.$discoveredHosts
             .receive(on: DispatchQueue.main)

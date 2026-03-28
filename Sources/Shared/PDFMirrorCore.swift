@@ -724,6 +724,7 @@ public final class HostSyncService: ObservableObject, @unchecked Sendable {
     private func handleConnectionState(_ state: NWConnection.State, for connectionID: UUID) {
         switch state {
         case .ready:
+            lastError = nil
             recalculateConnectionState()
         case .failed(let error):
             lastError = error.localizedDescription
@@ -817,6 +818,11 @@ public final class HostSyncService: ObservableObject, @unchecked Sendable {
             .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         pendingPairings = clients.values.compactMap(\.pairing)
             .sorted { $0.peer.name.localizedCaseInsensitiveCompare($1.peer.name) == .orderedAscending }
+
+        if !connectedPeers.isEmpty || !pendingPairings.isEmpty {
+            lastError = nil
+        }
+
         recalculateConnectionState()
     }
 
@@ -984,6 +990,15 @@ public final class ClientSyncService: ObservableObject, @unchecked Sendable {
                 }
             }
         )
+    }
+
+    @MainActor
+    public func disconnect() {
+        channel?.cancel()
+        channel = nil
+        pairingCode = nil
+        connectedHost = nil
+        connectionState = .pairedDisconnected
     }
 
     public func confirmPairing() {

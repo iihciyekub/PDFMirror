@@ -45,14 +45,6 @@ struct MacMenuBarView: View {
                 }
             }
 
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Connected Devices")
-                    .font(.subheadline.weight(.semibold))
-                Text("\(viewModel.connectedPeers.count)")
-                    .font(.system(size: 16, weight: .bold, design: .rounded))
-                    .foregroundStyle(viewModel.connectedPeers.isEmpty ? .secondary : .primary)
-            }
-
             if !viewModel.connectedPeers.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Device Names")
