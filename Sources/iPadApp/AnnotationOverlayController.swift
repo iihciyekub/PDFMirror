@@ -69,16 +69,41 @@ final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate, PKToolP
     private var activeInkWidth: CGFloat = 4
     private var usesEraser = false
     private var inkInteractionEnabled = true
+    private var currentDocumentID: UUID?
+    private var persistedAnnotationLayer: AnnotationLayer?
+    private var workingAnnotationLayer: AnnotationLayer?
+    private var isRestoringCanvasState = false
 
     func attach(pdfView: PDFView) {
         self.pdfView = pdfView
         activateCanvasForCurrentPage()
     }
 
+    func loadPersistedLayer(_ annotationLayer: AnnotationLayer?, documentID: UUID) {
+        currentDocumentID = documentID
+
+        let baseLayer = annotationLayer ?? AnnotationLayer(
+            documentID: documentID,
+            strokes: [],
+            updatedAt: .now,
+            authorDeviceID: UUID()
+        )
+        persistedAnnotationLayer = baseLayer
+        workingAnnotationLayer = baseLayer
+        restoreWorkingLayerToVisibleCanvases()
+    }
+
     func clearAll() {
+        guard var layer = workingAnnotationLayer ?? emptyWorkingLayer() else { return }
+        layer.strokes = []
+        layer.updatedAt = .now
+        workingAnnotationLayer = layer
+
+        isRestoringCanvasState = true
         for canvas in pageCanvases.values {
             canvas.drawing = PKDrawing()
         }
+        isRestoringCanvasState = false
         refreshCanvasState()
     }
 
@@ -89,41 +114,27 @@ final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate, PKToolP
             let pageIndex = pdfView.document?.index(for: currentPage),
             let canvas = pageCanvases[pageIndex]
         else { return }
+
+        removeWorkingStrokes(for: pageIndex)
+        isRestoringCanvasState = true
         canvas.drawing = PKDrawing()
+        isRestoringCanvasState = false
         activateCanvas(canvas)
         refreshCanvasState()
     }
 
     func exportLayer(documentID: UUID, authorDeviceID: UUID) -> AnnotationLayer? {
-        guard let pdfView, let document = pdfView.document else { return nil }
+        syncWorkingLayerFromVisibleCanvases()
 
-        var strokes: [InkStroke] = []
-        for (pageIndex, canvas) in pageCanvases.sorted(by: { $0.key < $1.key }) {
-            guard let page = document.page(at: pageIndex) else { continue }
-            for stroke in canvas.drawing.strokes {
-                let samples = Array(stroke.path.interpolatedPoints(by: .distance(3)))
-                let points: [InkPoint] = samples.map { point in
-                    let pointInPDFView = canvas.convert(point.location, to: pdfView)
-                    let pagePoint = pdfView.convert(pointInPDFView, to: page)
-                    return InkPoint(x: pagePoint.x, y: pagePoint.y)
-                }
-                guard points.count > 1 else { continue }
-
-                strokes.append(
-                    InkStroke(
-                        pageIndex: pageIndex,
-                        points: points,
-                        color: CodableColor(platformColor: stroke.ink.color),
-                        width: Double(stroke.path.first?.size.width ?? 4),
-                        toolType: "ink"
-                    )
-                )
-            }
+        guard var layer = workingAnnotationLayer ?? emptyWorkingLayer(documentID: documentID) else {
+            return nil
         }
-
-        guard !strokes.isEmpty else { return nil }
-        return AnnotationLayer(documentID: documentID, strokes: strokes, updatedAt: .now, authorDeviceID: authorDeviceID)
+        layer.documentID = documentID
+        layer.authorDeviceID = authorDeviceID
+        layer.updatedAt = .now
+        return layer
     }
+
     func pdfView(_ view: PDFView, overlayViewFor page: PDFPage) -> UIView? {
         attach(pdfView: view)
         let pageIndex = view.document?.index(for: page) ?? 0
@@ -146,6 +157,7 @@ final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate, PKToolP
         pageCanvases[pageIndex] = canvas
         DispatchQueue.main.async { [weak self, weak canvas] in
             guard let self, let canvas else { return }
+            self.restoreCanvasDrawing(for: pageIndex, on: canvas)
             self.activateCanvas(canvas)
         }
         return canvas
@@ -153,9 +165,10 @@ final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate, PKToolP
 
     func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
         activateCanvas(canvasView)
-        let hasInk = pageCanvases.values.contains { !$0.drawing.strokes.isEmpty }
-        onCanvasDirtyChange?(hasInk)
-        onUndoAvailabilityChange?(canvasView.undoManager?.canUndo ?? false)
+        if !isRestoringCanvasState {
+            syncWorkingLayer(from: canvasView)
+        }
+        refreshCanvasState()
     }
 
     func canvasViewDidBeginUsingTool(_ canvasView: PKCanvasView) {
@@ -235,8 +248,7 @@ final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate, PKToolP
     }
 
     private func refreshCanvasState() {
-        let hasInk = pageCanvases.values.contains { !$0.drawing.strokes.isEmpty }
-        onCanvasDirtyChange?(hasInk)
+        onCanvasDirtyChange?(hasUnsavedChanges)
         onUndoAvailabilityChange?(activeCanvas?.undoManager?.canUndo ?? false)
     }
 
@@ -282,6 +294,169 @@ final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate, PKToolP
         if tool is PKEraserTool {
             usesEraser = true
         }
+    }
+
+    private var hasUnsavedChanges: Bool {
+        normalizedStrokes(from: workingAnnotationLayer) != normalizedStrokes(from: persistedAnnotationLayer)
+    }
+
+    private func restoreWorkingLayerToVisibleCanvases() {
+        isRestoringCanvasState = true
+        for (pageIndex, canvas) in pageCanvases {
+            restoreCanvasDrawing(for: pageIndex, on: canvas)
+        }
+        isRestoringCanvasState = false
+        refreshCanvasState()
+    }
+
+    private func restoreCanvasDrawing(for pageIndex: Int, on canvas: PKCanvasView) {
+        guard
+            let pdfView,
+            let document = pdfView.document
+        else { return }
+        canvas.drawing = makeDrawing(
+            for: pageIndex,
+            from: workingAnnotationLayer,
+            in: document,
+            pdfView: pdfView,
+            canvas: canvas
+        )
+    }
+
+    private func syncWorkingLayerFromVisibleCanvases() {
+        for canvas in pageCanvases.values {
+            syncWorkingLayer(from: canvas)
+        }
+    }
+
+    private func syncWorkingLayer(from canvas: PKCanvasView) {
+        guard
+            let pageIndex = pageIndex(for: canvas),
+            let pdfView,
+            let document = pdfView.document
+        else { return }
+
+        let strokes = makeInkStrokes(
+            from: canvas.drawing,
+            pageIndex: pageIndex,
+            in: document,
+            pdfView: pdfView,
+            canvas: canvas
+        )
+        replaceWorkingStrokes(for: pageIndex, with: strokes)
+    }
+
+    private func replaceWorkingStrokes(for pageIndex: Int, with strokes: [InkStroke]) {
+        guard var layer = workingAnnotationLayer ?? emptyWorkingLayer() else { return }
+        layer.strokes.removeAll { $0.pageIndex == pageIndex }
+        layer.strokes.append(contentsOf: strokes)
+        layer.strokes.sort { lhs, rhs in
+            if lhs.pageIndex == rhs.pageIndex {
+                return lhs.id.uuidString < rhs.id.uuidString
+            }
+            return lhs.pageIndex < rhs.pageIndex
+        }
+        layer.updatedAt = .now
+        workingAnnotationLayer = layer
+    }
+
+    private func removeWorkingStrokes(for pageIndex: Int) {
+        replaceWorkingStrokes(for: pageIndex, with: [])
+    }
+
+    private func pageIndex(for canvas: PKCanvasView) -> Int? {
+        pageCanvases.first { $0.value === canvas }?.key
+    }
+
+    private func emptyWorkingLayer(documentID: UUID? = nil) -> AnnotationLayer? {
+        guard let documentID = documentID ?? currentDocumentID else { return nil }
+        return AnnotationLayer(
+            documentID: documentID,
+            strokes: [],
+            updatedAt: .now,
+            authorDeviceID: persistedAnnotationLayer?.authorDeviceID ?? UUID()
+        )
+    }
+
+    private func normalizedStrokes(from layer: AnnotationLayer?) -> [NormalizedInkStroke] {
+        (layer?.strokes ?? []).map(NormalizedInkStroke.init)
+    }
+
+    private func makeDrawing(
+        for pageIndex: Int,
+        from annotationLayer: AnnotationLayer?,
+        in document: PDFDocument,
+        pdfView: PDFView,
+        canvas: PKCanvasView
+    ) -> PKDrawing {
+        guard let page = document.page(at: pageIndex) else { return PKDrawing() }
+
+        let strokes = (annotationLayer?.strokes ?? [])
+            .filter { $0.pageIndex == pageIndex && $0.points.count > 1 }
+            .map { stroke in
+                let controlPoints = stroke.points.enumerated().map { index, point in
+                    let pointInPDFView = pdfView.convert(point.cgPoint, from: page)
+                    let pointInCanvas = canvas.convert(pointInPDFView, from: pdfView)
+                    return PKStrokePoint(
+                        location: pointInCanvas,
+                        timeOffset: Double(index) * 0.016,
+                        size: CGSize(width: stroke.width, height: stroke.width),
+                        opacity: 1,
+                        force: 1,
+                        azimuth: 0,
+                        altitude: .pi / 2
+                    )
+                }
+                let strokePath = PKStrokePath(controlPoints: controlPoints, creationDate: Date())
+                let ink = PKInk(.pen, color: stroke.color.platformColor)
+                return PKStroke(ink: ink, path: strokePath, transform: .identity, mask: nil)
+            }
+
+        return PKDrawing(strokes: strokes)
+    }
+
+    private func makeInkStrokes(
+        from drawing: PKDrawing,
+        pageIndex: Int,
+        in document: PDFDocument,
+        pdfView: PDFView,
+        canvas: PKCanvasView
+    ) -> [InkStroke] {
+        guard let page = document.page(at: pageIndex) else { return [] }
+
+        return drawing.strokes.compactMap { stroke in
+            let samples = Array(stroke.path.interpolatedPoints(by: .distance(3)))
+            let points: [InkPoint] = samples.map { point in
+                let pointInPDFView = canvas.convert(point.location, to: pdfView)
+                let pagePoint = pdfView.convert(pointInPDFView, to: page)
+                return InkPoint(x: pagePoint.x, y: pagePoint.y)
+            }
+            guard points.count > 1 else { return nil }
+
+            return InkStroke(
+                pageIndex: pageIndex,
+                points: points,
+                color: CodableColor(platformColor: stroke.ink.color),
+                width: Double(stroke.path.first?.size.width ?? 4),
+                toolType: "ink"
+            )
+        }
+    }
+}
+
+private struct NormalizedInkStroke: Equatable {
+    let pageIndex: Int
+    let points: [InkPoint]
+    let color: CodableColor
+    let width: Double
+    let toolType: String
+
+    init(_ stroke: InkStroke) {
+        pageIndex = stroke.pageIndex
+        points = stroke.points
+        color = stroke.color
+        width = stroke.width
+        toolType = stroke.toolType
     }
 }
 

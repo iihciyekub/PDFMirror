@@ -118,6 +118,12 @@ final class MacHostViewModel: ObservableObject {
         }
     }
 
+    func refreshHostedFolder() {
+        Task {
+            await refreshHostedFolderContents()
+        }
+    }
+
     func selectDocument(_ documentID: UUID) {
         Task {
             try? await switchToDocument(id: documentID)
@@ -339,6 +345,30 @@ final class MacHostViewModel: ObservableObject {
         @unknown default:
             launchAtLoginEnabled = false
             launchAtLoginMessage = "Unable to determine launch-at-login status."
+        }
+    }
+
+    private func refreshHostedFolderContents() async {
+        guard let library else { return }
+
+        do {
+            let directoryURL = try resolveDirectoryURL(from: library.directoryBookmark)
+            var refreshedLibrary = try await makeLibrarySession(for: directoryURL, reusing: library.documents)
+
+            if
+                let currentDocumentID,
+                let selectedDocument = library.documents.first(where: { $0.documentID == currentDocumentID }),
+                let refreshedSelection = refreshedLibrary.documents.first(where: { $0.fileName == selectedDocument.fileName })
+            {
+                refreshedLibrary.selectedDocumentID = refreshedSelection.documentID
+            }
+
+            try await loadLibrary(refreshedLibrary)
+            try await sessionStore.save(refreshedLibrary)
+            syncService.clearLastError()
+            fileError = nil
+        } catch {
+            fileError = error.localizedDescription
         }
     }
 

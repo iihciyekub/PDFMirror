@@ -42,6 +42,19 @@ struct MacMenuBarView: View {
                     Text(viewModel.library == nil ? viewModel.libraryStatusSummary : viewModel.selectedFolderName)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color(nsColor: viewModel.libraryStatusTint))
+
+                    Spacer(minLength: 0)
+
+                    if viewModel.library != nil {
+                        Button {
+                            viewModel.refreshHostedFolder()
+                        }
+                        label: {
+                            Image(systemName: "arrow.clockwise")
+                        }
+                        .buttonStyle(.bordered)
+                        .help("Refresh Folder")
+                    }
                 }
             }
 

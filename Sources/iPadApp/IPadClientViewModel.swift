@@ -144,16 +144,9 @@ final class IPadClientViewModel: ObservableObject {
             let inkLayer = overlayController.exportLayer(documentID: snapshot.documentID, authorDeviceID: identityStore.deviceID)
         else { return }
 
-        let mergedLayer = AnnotationLayer(
-            documentID: snapshot.documentID,
-            strokes: (savedLayer?.strokes ?? []) + inkLayer.strokes,
-            updatedAt: .now,
-            authorDeviceID: identityStore.deviceID
-        )
-
         let payload = AnnotationUploadPayload(
             documentID: snapshot.documentID,
-            annotationLayer: mergedLayer,
+            annotationLayer: inkLayer,
             baseAnnotationVersion: snapshot.annotationVersion
         )
         isSaving = true
@@ -270,8 +263,8 @@ final class IPadClientViewModel: ObservableObject {
         savedLayer = snapshot.annotationLayer
         selectedDocumentID = snapshot.documentID
         fileName = snapshot.fileName
-        document = PDFAnnotationRenderer.makeDisplayDocument(pdfData: snapshot.pdfData, annotationLayer: snapshot.annotationLayer)
-        overlayController.clearAll()
+        document = PDFDocument(data: snapshot.pdfData)
+        overlayController.loadPersistedLayer(snapshot.annotationLayer, documentID: snapshot.documentID)
         hasUnsavedInk = false
         isSaving = false
         canUndoInk = false
@@ -290,8 +283,8 @@ final class IPadClientViewModel: ObservableObject {
         snapshot.annotationVersion = committed.annotationVersion
         currentSnapshot = snapshot
         savedLayer = committed.annotationLayer
-        document = PDFAnnotationRenderer.makeDisplayDocument(pdfData: snapshot.pdfData, annotationLayer: committed.annotationLayer)
-        overlayController.clearAll()
+        document = PDFDocument(data: snapshot.pdfData)
+        overlayController.loadPersistedLayer(committed.annotationLayer, documentID: committed.documentID)
         hasUnsavedInk = false
         isSaving = false
         canUndoInk = false

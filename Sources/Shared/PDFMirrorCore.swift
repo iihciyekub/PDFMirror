@@ -702,6 +702,11 @@ public final class HostSyncService: ObservableObject, @unchecked Sendable {
         }
     }
 
+    @MainActor
+    public func clearLastError() {
+        lastError = nil
+    }
+
     private func handle(connection: NWConnection) {
         let connectionID = UUID()
         let channel = ConnectionChannel(connection: connection, queueLabel: "com.iipro.pdfmirror.host.connection.\(connectionID.uuidString)")
