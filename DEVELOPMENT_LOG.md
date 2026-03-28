@@ -36,3 +36,16 @@
 - Git setup:
   - Added a repository `.gitignore` for non-development artifacts such as local builds, release packages, smoke-test outputs, and Xcode user state.
   - Future project commits should stay focused on source, resources, and project configuration.
+- Icon refresh v3:
+  - Updated the Mac and iPad/iPhone app icons to a simpler white-background black-mark design based on the provided geometric reference.
+  - Kept the Mac menu bar icon unchanged on purpose.
+- Mac host shell behavior:
+  - Restored `LSUIElement = true` so the Mac host runs as a menu bar utility and no longer needs a Dock presence.
+- App icon edge fix:
+  - Removed transparency and the outer rim from the app icon artwork so the white background stays solid and no dark edge appears when the system re-masks the icon.
+- Pairing refresh fix:
+  - Moved pairing and connection state that the Mac menu bar reads onto `MacHostViewModel` published properties instead of relying on nested `syncService` reads.
+  - This makes the pairing code and `Accept Pairing` button state update immediately after the iPad confirms, without needing a manual menu refresh.
+- Pairing flow polish:
+  - The Mac pairing panel now only shows the `Accept Pairing` button after the iPad has confirmed the code.
+  - If no hosted folder is loaded yet, the panel explains that a folder must be loaded before pairing can be accepted.

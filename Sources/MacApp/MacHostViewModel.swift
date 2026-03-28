@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import PDFMirrorShared
 
@@ -18,6 +19,9 @@ final class MacHostViewModel: ObservableObject {
     @Published var fileError: String?
     @Published var launchAtLoginEnabled = false
     @Published var launchAtLoginMessage: String?
+    @Published var pendingPairings: [PendingPairing] = []
+    @Published var connectedPeers: [PeerDevice] = []
+    @Published var syncConnectionState: ConnectionState = .unpaired
 
     let syncService: HostSyncService
 
@@ -28,6 +32,7 @@ final class MacHostViewModel: ObservableObject {
     private var pdfData: Data?
     private var annotationLayer: AnnotationLayer?
     private var fileMonitor: FileChangeMonitor?
+    private var cancellables: Set<AnyCancellable> = []
 
     init() {
         let deviceName = Host.current().localizedName ?? "PDF Mirror Host"
@@ -38,6 +43,7 @@ final class MacHostViewModel: ObservableObject {
         syncService.onDocumentSelection = { [weak self] payload in
             try? await self?.switchToDocument(id: payload.documentID)
         }
+        bindSyncState()
         syncService.start()
         refreshLaunchAtLoginState()
         Task {
@@ -66,6 +72,34 @@ final class MacHostViewModel: ObservableObject {
 
     func acceptPairing(_ pairing: PendingPairing? = nil) {
         syncService.acceptPendingPairing(id: pairing?.id)
+    }
+
+    func removeConnectedPeer(_ peer: PeerDevice) {
+        syncService.removeTrustedPeer(id: peer.id)
+    }
+
+    func canAcceptPairing(_ pairing: PendingPairing) -> Bool {
+        pairing.peerConfirmed && library != nil
+    }
+
+    func pairingStatusText(for pairing: PendingPairing) -> String {
+        if !pairing.peerConfirmed {
+            return "Waiting for confirmation on iPad"
+        }
+        if library == nil {
+            return "Load a folder on this Mac to finish pairing"
+        }
+        return "Ready to accept on Mac"
+    }
+
+    func pairingStatusTint(for pairing: PendingPairing) -> NSColor {
+        if !pairing.peerConfirmed {
+            return .systemOrange
+        }
+        if library == nil {
+            return .systemRed
+        }
+        return .systemGreen
     }
 
     func chooseDirectory() {
@@ -104,6 +138,9 @@ final class MacHostViewModel: ObservableObject {
         fileMonitor = nil
         syncService.updateCatalog(nil)
         syncService.updateSnapshot(nil)
+        pendingPairings = []
+        connectedPeers = []
+        syncConnectionState = syncService.connectionState
         Task {
             try? await sessionStore.clear()
         }
@@ -140,10 +177,10 @@ final class MacHostViewModel: ObservableObject {
     }
 
     var connectionSummary: String {
-        let connectedCount = syncService.connectedPeers.count
-        let pendingCount = syncService.pendingPairings.count
+        let connectedCount = connectedPeers.count
+        let pendingCount = pendingPairings.count
 
-        switch syncService.connectionState {
+        switch syncConnectionState {
         case .unpaired:
             return "Not running"
         case .pairedDisconnected:
@@ -160,7 +197,7 @@ final class MacHostViewModel: ObservableObject {
             if connectedCount > 1 {
                 return "\(connectedCount) devices connected"
             }
-            if let peer = syncService.connectedPeers.first {
+            if let peer = connectedPeers.first {
                 return "\(peer.name) connected"
             }
             return "Connected"
@@ -172,10 +209,10 @@ final class MacHostViewModel: ObservableObject {
     }
 
     var menuBarIconName: String {
-        if !syncService.pendingPairings.isEmpty {
+        if !pendingPairings.isEmpty {
             return "wave.3.right.circle.fill"
         }
-        if !syncService.connectedPeers.isEmpty {
+        if !connectedPeers.isEmpty {
             return "iphone.gen3.radiowaves.left.and.right.circle.fill"
         }
         if library != nil {
@@ -188,10 +225,10 @@ final class MacHostViewModel: ObservableObject {
         if fileError != nil {
             return .systemRed
         }
-        if !syncService.pendingPairings.isEmpty {
+        if !pendingPairings.isEmpty {
             return .systemOrange
         }
-        if !syncService.connectedPeers.isEmpty {
+        if !connectedPeers.isEmpty {
             return .systemGreen
         }
         return .secondaryLabelColor
@@ -210,6 +247,37 @@ final class MacHostViewModel: ObservableObject {
             return "PDF Mirror is hosting \(library.documents.count) PDFs from \(hostedFolderPath)."
         }
         return "PDF Mirror is waiting for a folder."
+    }
+
+    private func bindSyncState() {
+        syncService.$pendingPairings
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] pairings in
+                self?.pendingPairings = pairings
+            }
+            .store(in: &cancellables)
+
+        syncService.$connectedPeers
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] peers in
+                self?.connectedPeers = peers
+            }
+            .store(in: &cancellables)
+
+        syncService.$connectionState
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] state in
+                self?.syncConnectionState = state
+            }
+            .store(in: &cancellables)
+
+        syncService.$lastError
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] error in
+                guard let error else { return }
+                self?.fileError = error
+            }
+            .store(in: &cancellables)
     }
 
     private func refreshLaunchAtLoginState() {

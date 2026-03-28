@@ -452,6 +452,12 @@ public final class DeviceIdentityStore {
         ids.insert(peerID)
         defaults.set(ids.map(\.uuidString), forKey: trustedPeersKey)
     }
+
+    public func untrust(_ peerID: UUID) {
+        var ids = trustedPeerIDs()
+        ids.remove(peerID)
+        defaults.set(ids.map(\.uuidString), forKey: trustedPeersKey)
+    }
 }
 
 public enum PDFAnnotationRenderer {
@@ -671,6 +677,21 @@ public final class HostSyncService: ObservableObject, @unchecked Sendable {
         } catch {
             lastError = error.localizedDescription
         }
+    }
+
+    @MainActor
+    public func removeTrustedPeer(id peerID: UUID) {
+        trustStore.untrust(peerID)
+
+        let matchingConnectionIDs = clients
+            .filter { $0.value.peer?.id == peerID }
+            .map(\.key)
+
+        for connectionID in matchingConnectionIDs {
+            removeClient(connectionID)
+        }
+
+        refreshPublishedPeersAndPairings()
     }
 
     public func publishCommittedAnnotation(_ payload: AnnotationCommittedPayload) {

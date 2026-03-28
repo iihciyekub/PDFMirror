@@ -181,91 +181,52 @@ def draw_document_panel(base: Image.Image, rect: list[int], fold_left: bool) -> 
 
 
 def make_app_icon(size: int) -> Image.Image:
-    radius = int(size * 0.225)
-    inset = int(size * 0.035)
+    icon = Image.new("RGBA", (size, size), (255, 255, 255, 255))
 
-    background = vertical_gradient(size, (255, 255, 255, 255), (241, 241, 244, 255))
-    top_glow = soft_highlight(
-        size,
-        (int(-size * 0.15), int(-size * 0.22), int(size * 1.08), int(size * 0.48)),
-        (255, 255, 255, 160),
-        blur=max(8, size // 10),
+    draw = ImageDraw.Draw(icon)
+    stroke_color = (18, 18, 20, 255)
+    stroke_width = max(18, size // 9)
+    stroke_radius = max(16, size // 10)
+
+    outer_left = int(size * 0.18)
+    outer_top = int(size * 0.19)
+    outer_right = int(size * 0.78)
+    outer_bottom = int(size * 0.77)
+
+    # Reference mark: an open rounded square frame with a detached rounded block.
+    draw.line(
+        [(outer_left, outer_bottom), (outer_left, outer_top), (outer_right, outer_top)],
+        fill=stroke_color,
+        width=stroke_width,
+        joint="curve",
     )
-    background.alpha_composite(top_glow)
-
-    mask = rounded_mask(size, radius, inset=inset)
-    clipped_base = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    clipped_base.paste(background, (0, 0), mask)
-
-    rim = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    rim_draw = ImageDraw.Draw(rim)
-    rim_draw.rounded_rectangle(
-        [inset, inset, size - inset - 1, size - inset - 1],
-        radius=max(1, radius - inset),
-        outline=(188, 188, 194, 255),
-        width=max(1, size // 120),
+    draw.line(
+        [(outer_left, outer_bottom), (int(size * 0.47), outer_bottom)],
+        fill=stroke_color,
+        width=stroke_width,
     )
-    clipped_base.alpha_composite(rim)
+    draw.line(
+        [(outer_right, outer_top), (outer_right, int(size * 0.52))],
+        fill=stroke_color,
+        width=stroke_width,
+    )
 
-    draw = ImageDraw.Draw(clipped_base)
-
-    panel_left = [int(size * 0.24), int(size * 0.22), int(size * 0.45), int(size * 0.76)]
-    panel_right = [int(size * 0.55), int(size * 0.22), int(size * 0.76), int(size * 0.76)]
-    panel_radius = max(10, size // 18)
-
-    draw.rounded_rectangle(panel_left, radius=panel_radius, fill=(18, 18, 20, 255))
-    draw.rounded_rectangle(panel_right, radius=panel_radius, fill=(18, 18, 20, 255))
-
-    left_fold = [
-        (panel_left[2] - int(size * 0.055), panel_left[1]),
-        (panel_left[2], panel_left[1] + int(size * 0.055)),
-        (panel_left[2], panel_left[1]),
+    frame_corners = [
+        [outer_left - stroke_width // 2, outer_top - stroke_width // 2, outer_left + stroke_width // 2, outer_top + stroke_width // 2],
+        [outer_right - stroke_width // 2, outer_top - stroke_width // 2, outer_right + stroke_width // 2, outer_top + stroke_width // 2],
+        [outer_left - stroke_width // 2, outer_bottom - stroke_width // 2, outer_left + stroke_width // 2, outer_bottom + stroke_width // 2],
     ]
-    right_fold = [
-        (panel_right[2] - int(size * 0.055), panel_right[1]),
-        (panel_right[2], panel_right[1] + int(size * 0.055)),
-        (panel_right[2], panel_right[1]),
+    for corner in frame_corners:
+        draw.ellipse(corner, fill=stroke_color)
+
+    block_rect = [
+        int(size * 0.54),
+        int(size * 0.45),
+        int(size * 0.84),
+        int(size * 0.77),
     ]
-    draw.polygon(left_fold, fill=(255, 255, 255, 40))
-    draw.polygon(right_fold, fill=(255, 255, 255, 40))
-
-    line_color = (255, 255, 255, 138)
-    line_height = max(3, size // 60)
-    for rect in (panel_left, panel_right):
-        line_left = rect[0] + int(size * 0.04)
-        line_right = rect[2] - int(size * 0.05)
-        short_right = rect[0] + int((rect[2] - rect[0]) * 0.67)
-        start_y = rect[1] + int(size * 0.11)
-        gap = int(size * 0.065)
-        for index in range(3):
-            y = start_y + index * gap
-            draw.rounded_rectangle(
-                [line_left, y, line_right if index < 2 else short_right, y + line_height],
-                radius=max(1, line_height // 2),
-                fill=line_color,
-            )
-
-    seam = [int(size * 0.485), int(size * 0.18), int(size * 0.515), int(size * 0.80)]
-    draw.rounded_rectangle(seam, radius=max(2, size // 80), fill=(38, 38, 42, 255))
-
-    bridge = [int(size * 0.27), int(size * 0.80), int(size * 0.73), int(size * 0.845)]
-    draw.rounded_rectangle(bridge, radius=max(3, size // 40), fill=(18, 18, 20, 255))
-    draw.rounded_rectangle(
-        [bridge[0], bridge[1], int(size * 0.5), bridge[3]],
-        radius=max(3, size // 40),
-        fill=(102, 102, 108, 255),
-    )
-
-    bottom_shadow = soft_highlight(
-        size,
-        (int(size * 0.18), int(size * 0.66), int(size * 0.82), int(size * 0.98)),
-        (0, 0, 0, 18),
-        blur=max(6, size // 18),
-    )
-    clipped_base.alpha_composite(bottom_shadow)
-
-    clipped_base.putalpha(mask)
-    return clipped_base
+    draw.rounded_rectangle(block_rect, radius=stroke_radius, fill=stroke_color)
+    return icon
 
 
 def make_menubar_icon(size: int) -> Image.Image:
@@ -286,10 +247,14 @@ def make_menubar_icon(size: int) -> Image.Image:
     return icon
 
 
-def overwrite(base_icon: Image.Image, destination: Path) -> None:
+def overwrite(base_icon: Image.Image, destination: Path, flatten: bool = False) -> None:
     with Image.open(destination) as existing:
         target_size = existing.size
     resized = base_icon.resize(target_size, Image.Resampling.LANCZOS)
+    if flatten:
+        flattened = Image.new("RGB", target_size, (255, 255, 255))
+        flattened.paste(resized, mask=resized.getchannel("A") if "A" in resized.getbands() else None)
+        resized = flattened
     resized.save(destination)
 
 
@@ -328,13 +293,13 @@ def main() -> None:
     base_icon = make_app_icon(1024)
 
     for file_name in MAC_APPICON_FILES:
-        overwrite(base_icon, mac_appicon_dir / file_name)
+        overwrite(base_icon, mac_appicon_dir / file_name, flatten=True)
 
     for file_name in IOS_ASSET_FILES:
-        overwrite(base_icon, ipad_asset_dir / file_name)
+        overwrite(base_icon, ipad_asset_dir / file_name, flatten=True)
 
     for file_name in IOS_EXPORT_FILES:
-        overwrite(base_icon, ipad_icons_dir / file_name)
+        overwrite(base_icon, ipad_icons_dir / file_name, flatten=True)
 
     for file_name in ("menubar-mark.png", "menubar-mark@2x.png"):
         overwrite(make_menubar_icon(256), menubar_dir / file_name)

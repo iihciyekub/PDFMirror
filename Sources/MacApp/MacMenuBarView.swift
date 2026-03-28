@@ -39,57 +39,71 @@ struct MacMenuBarView: View {
                 HStack(spacing: 8) {
                     Text("Hosted Folder")
                         .font(.subheadline.weight(.semibold))
-                    Text(viewModel.libraryStatusSummary)
+                    Text(viewModel.library == nil ? viewModel.libraryStatusSummary : viewModel.selectedFolderName)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color(nsColor: viewModel.libraryStatusTint))
                 }
-                Text(viewModel.hostedFolderPath)
-                    .font(.system(.body, design: .monospaced))
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-                    .lineLimit(3)
             }
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Connected Devices")
                     .font(.subheadline.weight(.semibold))
-                Text("\(viewModel.syncService.connectedPeers.count)")
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
-                    .foregroundStyle(viewModel.syncService.connectedPeers.isEmpty ? .secondary : .primary)
+                Text("\(viewModel.connectedPeers.count)")
+                    .font(.system(size: 16, weight: .bold, design: .rounded))
+                    .foregroundStyle(viewModel.connectedPeers.isEmpty ? .secondary : .primary)
             }
 
-            if !viewModel.syncService.connectedPeers.isEmpty {
+            if !viewModel.connectedPeers.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Device Names")
                         .font(.subheadline.weight(.semibold))
 
-                    ForEach(viewModel.syncService.connectedPeers) { peer in
-                        Label(peer.name, systemImage: "iphone.and.arrow.forward")
-                            .font(.subheadline)
+                    ForEach(viewModel.connectedPeers) { peer in
+                        HStack(spacing: 8) {
+                            Label(peer.name, systemImage: "iphone.and.arrow.forward")
+                                .font(.subheadline)
+
+                            Spacer(minLength: 0)
+
+                            Button {
+                                viewModel.removeConnectedPeer(peer)
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(.secondary)
+                            .help("Delete Device")
+                        }
                     }
                 }
             }
 
-            if !viewModel.syncService.pendingPairings.isEmpty {
+            if !viewModel.pendingPairings.isEmpty {
                 Divider()
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Pending Pairing")
                         .font(.subheadline.weight(.semibold))
 
-                    ForEach(viewModel.syncService.pendingPairings) { pendingPairing in
+                    ForEach(viewModel.pendingPairings) { pendingPairing in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(pendingPairing.code)
                                 .font(.system(size: 24, weight: .bold, design: .monospaced))
                             Text("Device: \(pendingPairing.peer.name)")
                                 .foregroundStyle(.secondary)
-                            Text(pendingPairing.peerConfirmed ? "Confirmed on device" : "Waiting for device confirmation")
-                                .foregroundStyle(pendingPairing.peerConfirmed ? .green : .orange)
+                            Text(viewModel.pairingStatusText(for: pendingPairing))
+                                .foregroundStyle(Color(nsColor: viewModel.pairingStatusTint(for: pendingPairing)))
 
-                            Button("Accept Pairing") {
-                                viewModel.acceptPairing(pendingPairing)
+                            if pendingPairing.peerConfirmed {
+                                Button("Accept Pairing") {
+                                    viewModel.acceptPairing(pendingPairing)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .disabled(!viewModel.canAcceptPairing(pendingPairing))
+                            } else {
+                                Text("Confirm the code on the iPad first.")
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
                             }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(!pendingPairing.peerConfirmed)
                         }
                     }
                 }
@@ -136,7 +150,7 @@ struct MacMenuBarView: View {
                         viewModel.revealCurrentFileInFinder()
                     }
                     label: {
-                        Image(systemName: "folder")
+                        Image(systemName: "folder.badge.gearshape")
                     }
                     .help("Reveal in Finder")
 
