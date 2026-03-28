@@ -18,11 +18,6 @@ private final class FullScreenPDFView: PDFView {
     override func layoutSubviews() {
         super.layoutSubviews()
         prepareInternalScrollView()
-        flattenPagePresentation(in: self)
-        if let rootLayer = layer.presentation() {
-            flattenPagePresentation(in: rootLayer)
-        }
-        flattenPagePresentation(in: layer)
         applyPreferredScale()
     }
 
@@ -74,6 +69,10 @@ private final class FullScreenPDFView: PDFView {
         isOpaque = true
         clipsToBounds = true
         layer.cornerRadius = 0
+        layer.shadowOpacity = 0
+        layer.shadowRadius = 0
+        layer.shadowOffset = .zero
+        layer.mask = nil
         autoScales = isiPad
         displayMode = .singlePage
         displayDirection = .horizontal
@@ -127,41 +126,6 @@ private final class FullScreenPDFView: PDFView {
         }
     }
 
-    private func flattenPagePresentation(in view: UIView) {
-        view.clipsToBounds = false
-        view.layer.cornerRadius = 0
-        view.layer.cornerCurve = .circular
-        view.layer.maskedCorners = []
-        view.layer.shadowOpacity = 0
-        view.layer.shadowRadius = 0
-        view.layer.shadowOffset = .zero
-        view.layer.masksToBounds = false
-
-        for subview in view.subviews {
-            flattenPagePresentation(in: subview)
-        }
-    }
-
-    private func flattenPagePresentation(in layer: CALayer) {
-        layer.cornerRadius = 0
-        layer.maskedCorners = []
-        layer.shadowOpacity = 0
-        layer.shadowRadius = 0
-        layer.shadowOffset = .zero
-        layer.masksToBounds = false
-
-        if let shapeLayer = layer as? CAShapeLayer {
-            shapeLayer.path = nil
-            shapeLayer.mask = nil
-        }
-
-        layer.mask = nil
-
-        for sublayer in layer.sublayers ?? [] {
-            flattenPagePresentation(in: sublayer)
-        }
-    }
-
     private func configurePageControllerIfNeeded() {
         guard !hasConfiguredPageController else { return }
         usePageViewController(true, withViewOptions: [
@@ -212,12 +176,19 @@ private final class FullScreenPDFView: PDFView {
 struct IPadPDFView: UIViewRepresentable {
     let document: PDFDocument?
     let overlayController: AnnotationOverlayController
+    let isDrawingModeEnabled: Bool
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(overlayController: overlayController)
+    }
 
     func makeUIView(context: Context) -> PDFView {
         let pdfView = FullScreenPDFView()
         pdfView.prepareForImmersiveDisplay()
+        pdfView.isInMarkupMode = isDrawingModeEnabled
         pdfView.pageOverlayViewProvider = overlayController
         overlayController.attach(pdfView: pdfView)
+        context.coordinator.startObserving(pdfView: pdfView)
         pdfView.document = document
         pdfView.resetPreferredScale()
         if let firstPage = document?.page(at: 0) {
@@ -236,8 +207,47 @@ struct IPadPDFView: UIViewRepresentable {
             }
         }
         uiView.backgroundColor = UIDevice.current.userInterfaceIdiom == .pad ? .white : .black
+        uiView.isInMarkupMode = isDrawingModeEnabled
         uiView.pageOverlayViewProvider = overlayController
         overlayController.attach(pdfView: uiView)
+        context.coordinator.startObserving(pdfView: uiView)
         (uiView as? FullScreenPDFView)?.prepareForImmersiveDisplay()
+    }
+
+    static func dismantleUIView(_ uiView: PDFView, coordinator: Coordinator) {
+        coordinator.stopObserving()
+    }
+
+    final class Coordinator {
+        private weak var pdfView: PDFView?
+        private let overlayController: AnnotationOverlayController
+        private var pageObserver: NSObjectProtocol?
+
+        init(overlayController: AnnotationOverlayController) {
+            self.overlayController = overlayController
+        }
+
+        func startObserving(pdfView: PDFView) {
+            guard self.pdfView !== pdfView else { return }
+            stopObserving()
+            self.pdfView = pdfView
+            pageObserver = NotificationCenter.default.addObserver(
+                forName: Notification.Name.PDFViewPageChanged,
+                object: pdfView,
+                queue: .main
+            ) { [weak overlayController] _ in
+                Task { @MainActor in
+                    overlayController?.activateCanvasForCurrentPage()
+                }
+            }
+        }
+
+        func stopObserving() {
+            if let pageObserver {
+                NotificationCenter.default.removeObserver(pageObserver)
+            }
+            pageObserver = nil
+            pdfView = nil
+        }
     }
 }

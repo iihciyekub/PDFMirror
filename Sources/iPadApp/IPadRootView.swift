@@ -2,15 +2,34 @@ import PDFMirrorShared
 import SwiftUI
 
 struct IPadRootView: View {
+    private enum PendingClearAction: Identifiable {
+        case currentPage
+        case allInk
+
+        var id: Int {
+            switch self {
+            case .currentPage:
+                return 0
+            case .allInk:
+                return 1
+            }
+        }
+    }
+
     @ObservedObject var viewModel: IPadClientViewModel
     @State private var showsDocumentChrome = false
     @State private var showsDocumentPicker = false
     @State private var chromeHideTask: Task<Void, Never>?
+    @State private var pendingClearAction: PendingClearAction?
 
     var body: some View {
         ZStack {
             if let document = viewModel.document {
-                IPadPDFView(document: document, overlayController: viewModel.overlayController)
+                IPadPDFView(
+                    document: document,
+                    overlayController: viewModel.overlayController,
+                    isDrawingModeEnabled: viewModel.isDrawingModeEnabled
+                )
                     .ignoresSafeArea()
                     .simultaneousGesture(
                         TapGesture().onEnded {
@@ -95,46 +114,159 @@ struct IPadRootView: View {
         .sheet(isPresented: $showsDocumentPicker) {
             documentPickerSheet
         }
+        .confirmationDialog(
+            clearDialogTitle,
+            isPresented: Binding(
+                get: { pendingClearAction != nil },
+                set: { isPresented in
+                    if !isPresented {
+                        pendingClearAction = nil
+                    }
+                }
+            ),
+            titleVisibility: .visible
+        ) {
+            switch pendingClearAction {
+            case .currentPage:
+                Button("Clear This Page", role: .destructive) {
+                    viewModel.clearCurrentPageInk()
+                    revealChromeTemporarily(duration: 6)
+                }
+            case .allInk:
+                Button("Clear All Ink", role: .destructive) {
+                    viewModel.clearAllInk()
+                    revealChromeTemporarily(duration: 6)
+                }
+            case .none:
+                EmptyView()
+            }
+
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(clearDialogMessage)
+        }
     }
 
     @ViewBuilder
     private var documentChrome: some View {
         VStack {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(viewModel.fileName)
-                        .font(.headline)
-                        .lineLimit(1)
+            VStack(spacing: 12) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(viewModel.fileName)
+                            .font(.headline)
+                            .lineLimit(1)
 
-                    if viewModel.hasUnsavedInk {
-                        Text("Unsaved changes")
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(.orange)
+                        if viewModel.hasUnsavedInk {
+                            Text("Unsaved changes")
+                                .font(.footnote.weight(.medium))
+                                .foregroundStyle(.orange)
+                        }
                     }
+
+                    Spacer(minLength: 0)
+
+                    if !viewModel.availableDocuments.isEmpty {
+                        Button {
+                            showsDocumentPicker = true
+                            revealChromeTemporarily(duration: 8)
+                        } label: {
+                            Label("Files", systemImage: "list.bullet.rectangle.portrait")
+                        }
+                        .buttonStyle(.bordered)
+                    }
+
+                    Button(viewModel.isSaving ? "Saving..." : "Save") {
+                        viewModel.saveInk()
+                        revealChromeTemporarily()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!viewModel.hasUnsavedInk || viewModel.isSaving)
                 }
 
-                Spacer(minLength: 0)
-
-                if !viewModel.availableDocuments.isEmpty {
+                HStack(spacing: 10) {
                     Button {
-                        showsDocumentPicker = true
-                        revealChromeTemporarily(duration: 8)
+                        viewModel.toggleDrawingMode()
+                        revealChromeTemporarily(duration: 6)
                     } label: {
-                        Label("Files", systemImage: "list.bullet.rectangle.portrait")
+                        Label(
+                            viewModel.isDrawingModeEnabled ? "Draw" : "Browse",
+                            systemImage: viewModel.isDrawingModeEnabled ? "pencil.tip" : "hand.draw"
+                        )
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(viewModel.isDrawingModeEnabled ? .blue : .gray)
+
+                    Button {
+                        viewModel.undoInk()
+                        revealChromeTemporarily(duration: 6)
+                    } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                            .frame(width: 18, height: 18)
                     }
                     .buttonStyle(.bordered)
-                }
+                    .disabled(!viewModel.isDrawingModeEnabled || !viewModel.canUndoInk)
 
-                Button(viewModel.isSaving ? "Saving..." : "Save") {
-                    viewModel.saveInk()
-                    revealChromeTemporarily()
+                    Button {
+                        viewModel.toggleEraser()
+                        revealChromeTemporarily(duration: 6)
+                    } label: {
+                        Image(systemName: viewModel.isEraserEnabled ? "eraser.fill" : "pencil.tip.crop.circle.badge.minus")
+                            .frame(width: 18, height: 18)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(viewModel.isEraserEnabled ? .orange : nil)
+                    .disabled(!viewModel.isDrawingModeEnabled)
+
+                    HStack(spacing: 8) {
+                        ForEach(IPadClientViewModel.InkColorOption.allCases) { color in
+                            Button {
+                                viewModel.selectInkColor(color)
+                                revealChromeTemporarily(duration: 6)
+                            } label: {
+                                Circle()
+                                    .fill(Color(uiColor: color.uiColor))
+                                    .frame(width: 22, height: 22)
+                                    .overlay {
+                                        Circle()
+                                            .strokeBorder(.white.opacity(color == viewModel.selectedInkColor ? 1 : 0.35), lineWidth: color == viewModel.selectedInkColor ? 3 : 1)
+                                    }
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(!viewModel.isDrawingModeEnabled)
+                        }
+                    }
+                    .padding(.horizontal, 4)
+
+                    Menu {
+                        Button(role: .destructive) {
+                            pendingClearAction = .currentPage
+                        } label: {
+                            Label("Clear This Page", systemImage: "document.badge.xmark")
+                        }
+
+                        Button(role: .destructive) {
+                            pendingClearAction = .allInk
+                        } label: {
+                            Label("Clear All Ink", systemImage: "trash")
+                        }
+
+                        ForEach(IPadClientViewModel.InkWidthOption.allCases) { width in
+                            Button(width.title) {
+                                viewModel.selectInkWidth(width)
+                                revealChromeTemporarily(duration: 6)
+                            }
+                        }
+                    } label: {
+                        Label(viewModel.selectedInkWidth.title, systemImage: "line.3.horizontal.decrease.circle")
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(!viewModel.isDrawingModeEnabled)
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(!viewModel.hasUnsavedInk || viewModel.isSaving)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(.ultraThinMaterial, in: Capsule())
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
             .padding(.horizontal)
             .padding(.top, 12)
 
@@ -177,6 +309,28 @@ struct IPadRootView: View {
     private func cancelChromeHide() {
         chromeHideTask?.cancel()
         chromeHideTask = nil
+    }
+
+    private var clearDialogTitle: String {
+        switch pendingClearAction {
+        case .currentPage:
+            return "Clear this page?"
+        case .allInk:
+            return "Clear all ink?"
+        case .none:
+            return ""
+        }
+    }
+
+    private var clearDialogMessage: String {
+        switch pendingClearAction {
+        case .currentPage:
+            return "This removes all unsaved handwriting from the current page."
+        case .allInk:
+            return "This removes all unsaved handwriting from every page."
+        case .none:
+            return ""
+        }
     }
 
     private var documentPickerSheet: some View {

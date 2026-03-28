@@ -9,6 +9,47 @@ import UIKit
 
 @MainActor
 final class IPadClientViewModel: ObservableObject {
+    enum InkColorOption: String, CaseIterable, Identifiable {
+        case red
+        case blue
+        case black
+        case green
+
+        var id: String { rawValue }
+
+        var uiColor: UIColor {
+            switch self {
+            case .red:
+                return .systemRed
+            case .blue:
+                return .systemBlue
+            case .black:
+                return .label
+            case .green:
+                return .systemGreen
+            }
+        }
+    }
+
+    enum InkWidthOption: CGFloat, CaseIterable, Identifiable {
+        case fine = 3
+        case medium = 5
+        case bold = 8
+
+        var id: CGFloat { rawValue }
+
+        var title: String {
+            switch self {
+            case .fine:
+                return "Fine"
+            case .medium:
+                return "Medium"
+            case .bold:
+                return "Bold"
+            }
+        }
+    }
+
     @Published var document: PDFDocument?
     @Published var availableHosts: [DiscoveredHost] = []
     @Published var availableDocuments: [DocumentCatalogEntry] = []
@@ -20,6 +61,11 @@ final class IPadClientViewModel: ObservableObject {
     @Published var hasUnsavedInk = false
     @Published var isSaving = false
     @Published var appTitle = "PDF Mirror"
+    @Published var isDrawingModeEnabled = true
+    @Published var selectedInkColor: InkColorOption = .red
+    @Published var selectedInkWidth: InkWidthOption = .medium
+    @Published var isEraserEnabled = false
+    @Published var canUndoInk = false
 
     let syncService: ClientSyncService
     let overlayController = AnnotationOverlayController()
@@ -42,6 +88,14 @@ final class IPadClientViewModel: ObservableObject {
                 self?.hasUnsavedInk = isDirty
             }
         }
+        overlayController.onUndoAvailabilityChange = { [weak self] canUndo in
+            Task { @MainActor in
+                self?.canUndoInk = canUndo
+            }
+        }
+        overlayController.setInkInteractionEnabled(isDrawingModeEnabled)
+        overlayController.setInkColor(selectedInkColor.uiColor)
+        overlayController.setInkWidth(selectedInkWidth.rawValue)
         syncService.startBrowsing()
     }
 
@@ -104,6 +158,40 @@ final class IPadClientViewModel: ObservableObject {
         )
         isSaving = true
         syncService.sendAnnotationUpload(payload)
+    }
+
+    func selectInkColor(_ color: InkColorOption) {
+        selectedInkColor = color
+        isEraserEnabled = false
+        overlayController.setInkColor(color.uiColor)
+    }
+
+    func selectInkWidth(_ width: InkWidthOption) {
+        selectedInkWidth = width
+        isEraserEnabled = false
+        overlayController.setInkWidth(width.rawValue)
+    }
+
+    func toggleEraser() {
+        isEraserEnabled.toggle()
+        overlayController.setEraserEnabled(isEraserEnabled)
+    }
+
+    func undoInk() {
+        overlayController.undoLastStroke()
+    }
+
+    func clearCurrentPageInk() {
+        overlayController.clearCurrentPage()
+    }
+
+    func clearAllInk() {
+        overlayController.clearAll()
+    }
+
+    func toggleDrawingMode() {
+        isDrawingModeEnabled.toggle()
+        overlayController.setInkInteractionEnabled(isDrawingModeEnabled)
     }
 
     func disconnectFromHost() {
@@ -186,6 +274,7 @@ final class IPadClientViewModel: ObservableObject {
         overlayController.clearAll()
         hasUnsavedInk = false
         isSaving = false
+        canUndoInk = false
         pairingCode = nil
         pairingSubmitted = false
     }
@@ -205,6 +294,7 @@ final class IPadClientViewModel: ObservableObject {
         overlayController.clearAll()
         hasUnsavedInk = false
         isSaving = false
+        canUndoInk = false
     }
 
     private func autoConnectIfNeeded(with hosts: [DiscoveredHost]) {

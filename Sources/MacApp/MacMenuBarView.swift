@@ -147,6 +147,14 @@ struct MacMenuBarView: View {
                     .help("Reveal in Finder")
 
                     Button {
+                        viewModel.exportAnnotatedPDF()
+                    }
+                    label: {
+                        Image(systemName: "square.and.arrow.down")
+                    }
+                    .help("Export Annotated PDF")
+
+                    Button {
                         viewModel.clearSelection()
                     }
                     label: {

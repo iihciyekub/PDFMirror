@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import PDFKit
 import PDFMirrorShared
 
 #if canImport(AppKit)
@@ -149,6 +150,44 @@ final class MacHostViewModel: ObservableObject {
     func revealCurrentFileInFinder() {
         guard let monitoredURL else { return }
         NSWorkspace.shared.activateFileViewerSelecting([monitoredURL])
+    }
+
+    func exportAnnotatedPDF() {
+        guard let pdfData else {
+            fileError = "No PDF is currently loaded."
+            return
+        }
+
+        guard let document = PDFAnnotationRenderer.makeDisplayDocument(pdfData: pdfData, annotationLayer: annotationLayer) else {
+            fileError = "Unable to prepare the annotated PDF."
+            return
+        }
+
+        guard let exportedData = document.dataRepresentation() else {
+            fileError = "Unable to export the annotated PDF."
+            return
+        }
+
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [.pdf]
+        panel.canCreateDirectories = true
+        panel.isExtensionHidden = false
+        panel.title = "Export Annotated PDF"
+        panel.message = "Save a PDF copy with the current annotations embedded."
+        panel.nameFieldStringValue = exportFileName
+
+        if let monitoredURL {
+            panel.directoryURL = monitoredURL.deletingLastPathComponent()
+        }
+
+        guard panel.runModal() == .OK, let destinationURL = panel.url else { return }
+
+        do {
+            try exportedData.write(to: destinationURL, options: [.atomic])
+            fileError = nil
+        } catch {
+            fileError = error.localizedDescription
+        }
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
@@ -545,5 +584,15 @@ final class MacHostViewModel: ObservableObject {
             annotationVersion: currentSession.annotationVersion
         )
         syncService.updateSnapshot(snapshot)
+    }
+
+    private var exportFileName: String {
+        let baseName: String
+        if selectedFileName == "No PDF selected" {
+            baseName = "Annotated"
+        } else {
+            baseName = URL(fileURLWithPath: selectedFileName).deletingPathExtension().lastPathComponent
+        }
+        return "\(baseName)-annotated.pdf"
     }
 }
