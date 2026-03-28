@@ -68,11 +68,11 @@ struct MacMenuBarView: View {
                             Button {
                                 viewModel.removeConnectedPeer(peer)
                             } label: {
-                                Image(systemName: "trash")
+                                Image(systemName: "person.crop.circle.badge.xmark")
                             }
                             .buttonStyle(.plain)
                             .foregroundStyle(.secondary)
-                            .help("Delete Device")
+                            .help("Remove and Block Device")
                         }
                     }
                 }
