@@ -34,6 +34,7 @@ final class MacHostViewModel: ObservableObject {
     private var annotationLayer: AnnotationLayer?
     private var fileMonitor: FileChangeMonitor?
     private var cancellables: Set<AnyCancellable> = []
+    private var hasStarted = false
 
     init() {
         let deviceName = Host.current().localizedName ?? "PDF Mirror Host"
@@ -44,6 +45,11 @@ final class MacHostViewModel: ObservableObject {
         syncService.onDocumentSelection = { [weak self] payload in
             try? await self?.switchToDocument(id: payload.documentID)
         }
+    }
+
+    func startIfNeeded() {
+        guard !hasStarted else { return }
+        hasStarted = true
         bindSyncState()
         syncService.start()
         refreshLaunchAtLoginState()
@@ -293,6 +299,11 @@ final class MacHostViewModel: ObservableObject {
             return "PDF Mirror is hosting \(library.documents.count) PDFs from \(hostedFolderPath)."
         }
         return "PDF Mirror is waiting for a folder."
+    }
+
+    var renderedPDFDocument: PDFDocument? {
+        guard let pdfData else { return nil }
+        return PDFAnnotationRenderer.makeDisplayDocument(pdfData: pdfData, annotationLayer: annotationLayer)
     }
 
     private func bindSyncState() {

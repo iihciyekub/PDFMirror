@@ -1,79 +1,131 @@
 # PDF Mirror
 
-Minimal Apple-native two-device PDF workflow:
+PDF Mirror is a two-device PDF workflow for macOS and iPadOS:
 
-- `PDFMirrorMac`: choose one folder on macOS, host every PDF inside it, and receive saved handwriting from nearby clients.
-- `PDFMirrorPad`: discover the nearby Mac, confirm pairing, browse the hosted PDF catalog, view a document full-screen on iPhone or iPad, write with Apple Pencil on iPad, and save ink back to Mac.
-- The source PDF is never rewritten. Ink is stored as a separate annotation-layer JSON file in Application Support and rendered as PDF ink annotations on both devices.
-- The macOS app is a menu bar host. It does not open a preview window.
+- `PDFMirrorMac` hosts one folder of PDFs on the Mac.
+- `PDFMirrorPad` discovers the Mac on the local network, pairs with it, browses the hosted catalog, opens a PDF full-screen, and saves ink annotations back to the Mac.
+- The source PDF is never rewritten in place. Ink is stored separately and rendered back as PDF annotations.
 
-## Current Mac Menu Bar Behavior
+## Current Status
 
-- Shows hosted folder status and the loaded folder name.
-- Shows connected device count with a compact numeric indicator.
-- Shows connected device names and allows removing a trusted device from the Mac menu.
-- Shows pending pairing codes and requires:
-  - confirmation on the iPad first
-  - manual acceptance on the Mac after the iPad confirms
-- Provides icon buttons for:
-  - choosing or changing the hosted folder
-  - revealing the current file in Finder
-  - clearing the hosted folder
-  - quitting the app
+- The macOS app currently runs as a standard windowed host app.
+- The macOS host UI is intentionally simplified: folder selection, host status, pairing, connected devices, launch-at-login, and basic actions.
+- The iPad app remains the reading and annotation client.
 
 ## Project Layout
 
-- `project.yml`: XcodeGen definition for the workspace.
-- `Sources/Shared`: shared core framework (`PDFMirrorShared`) containing models, storage, PDF rendering, trust state, and local-network sync used by both apps.
-- `Sources/MacApp`: macOS host UI, file selection, bookmark persistence, file monitoring.
-- `Sources/iPadApp`: iPhone/iPad viewer UI, immersive PDF presentation, Pencil overlay, save-back flow.
-- `Resources/Mac/Assets.xcassets`: menu bar glyph and macOS App Icon assets.
-- `Resources/iPad/Assets.xcassets`: iPhone/iPad App Icon assets.
+- `project.yml`: XcodeGen definition for the whole project.
+- `Sources/Shared`: shared sync, models, storage, trust state, and PDF logic.
+- `Sources/MacApp`: macOS host app code.
+- `Sources/iPadApp`: iPad/iPhone client app code.
+- `Resources/Mac`: macOS `Info.plist` and asset catalog.
+- `Resources/iPad`: iPad/iPhone `Info.plist`, launch screen, app icons, and asset catalog.
+- `Tools`: helper scripts used during local development.
 
 ## Pairing Flow
 
-1. Open `PDFMirrorMac` and choose a folder containing PDFs.
-2. Open `PDFMirrorPad` on the same network and select the Mac host.
-3. Confirm the pairing code on the iPad.
-4. Accept the pending pairing from the Mac menu bar panel.
-5. The iPad receives the hosted document catalog and can switch documents or save annotations back to the Mac.
+1. Open `PDFMirrorMac`.
+2. Choose a folder containing PDFs.
+3. Open `PDFMirrorPad` on the same local network.
+4. Select the Mac host on iPad.
+5. Confirm the pairing code on iPad.
+6. Accept the pending pairing in the Mac host window.
+7. Open a PDF on iPad, annotate it, and save the ink back to the Mac.
 
-## Generate The Project
+## Build Setup
+
+Generate the Xcode project from `project.yml` when target or resource definitions change:
 
 ```bash
 xcodegen generate
+```
+
+Open the project in Xcode:
+
+```bash
 open PDFMirror.xcodeproj
 ```
 
-## Verification Notes
+## Build And Run: macOS App
 
-- macOS target build verified with:
+In Xcode:
+
+1. Open `PDFMirror.xcodeproj`
+2. Select the `PDFMirrorMac` scheme
+3. Choose `My Mac`
+4. Press Run
+
+From the command line, build the macOS app:
 
 ```bash
 xcodebuild -project PDFMirror.xcodeproj -scheme PDFMirrorMac -destination 'platform=macOS' build
 ```
 
-- macOS app icon packaging verified in the built product:
+The built macOS app is typically here:
 
 ```bash
-plutil -p "build/Debug/PDF Mirror Mac.app/Contents/Info.plist"
-ls "build/Debug/PDF Mirror Mac.app/Contents/Resources"
+~/Library/Developer/Xcode/DerivedData/PDFMirror-*/Build/Products/Debug/PDF\ Mirror\ Mac.app
 ```
 
-- iPhone/iPad target source typechecks against the installed SDK. The Mac target is the primary locally verified build path in this workspace.
-
-- Full-screen smoke-test screenshots are in:
+You can launch it from Terminal with:
 
 ```bash
-SmokeTest/ipad_paging_fix.png
-SmokeTest/iphone_paging_fix.png
-SmokeTest/app_icon_preview.png
+open ~/Library/Developer/Xcode/DerivedData/PDFMirror-*/Build/Products/Debug/PDF\ Mirror\ Mac.app
 ```
 
-- Shared and iOS app sources can also be checked directly with:
+## Build And Run: iPad App
+
+In Xcode:
+
+1. Open `PDFMirror.xcodeproj`
+2. Select the `PDFMirrorPad` scheme
+3. Choose an iPad simulator or a real iPad
+4. Press Run
+
+From the command line, build for an iPad simulator:
 
 ```bash
-SDK=$(xcrun --show-sdk-path --sdk iphonesimulator)
-xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target arm64-apple-ios17.0-simulator -parse-as-library -emit-module -emit-module-path .buildcheck/PDFMirrorShared.swiftmodule -module-name PDFMirrorShared Sources/Shared/PDFMirrorCore.swift
-xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target arm64-apple-ios17.0-simulator -I .buildcheck -typecheck Sources/iPadApp/*.swift
+xcodebuild -project PDFMirror.xcodeproj -scheme PDFMirrorPad -destination 'platform=iOS Simulator,name=iPad Air 11-inch (M4),OS=26.4' build
+```
+
+If you want to build for any available simulator, first list destinations:
+
+```bash
+xcodebuild -project PDFMirror.xcodeproj -scheme PDFMirrorPad -showdestinations
+```
+
+## Notes For Local Testing
+
+- Mac and iPad must be on the same local network.
+- Apple Pencil annotation is only relevant on iPad hardware.
+- The macOS app is the host; the iPad app is the client.
+- If you change `project.yml`, regenerate the Xcode project before building.
+
+## Repository Cleanup
+
+The following generated or design-export-only paths were removed because they were not referenced by the Xcode project:
+
+- `Untitled.icon/`
+- `Untitled Exports/`
+- `Icon-iOS-Default-1024x1024@1x.png`
+
+Kept on purpose:
+
+- `Resources/Mac/Assets.xcassets`
+- `Resources/iPad/Assets.xcassets`
+- `Resources/iPad/AppIcons`
+- `Tools/`
+
+## Verified Commands
+
+macOS build:
+
+```bash
+xcodebuild -project PDFMirror.xcodeproj -scheme PDFMirrorMac -destination 'platform=macOS' build
+```
+
+iPad simulator build:
+
+```bash
+xcodebuild -project PDFMirror.xcodeproj -scheme PDFMirrorPad -destination 'platform=iOS Simulator,name=iPad Air 11-inch (M4),OS=26.4' build
 ```
