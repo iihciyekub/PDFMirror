@@ -210,7 +210,7 @@ struct IPadRootView: View {
                     Button {
                         pendingClearAction = .currentPage
                     } label: {
-                        Label("Clear Page", systemImage: "document.badge.xmark")
+                        Label("Clear Page", systemImage: "eraser")
                     }
                     .buttonStyle(.bordered)
                     .disabled(!viewModel.isDrawingModeEnabled)

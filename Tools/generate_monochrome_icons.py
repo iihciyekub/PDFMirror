@@ -286,7 +286,6 @@ def main() -> None:
     mac_appicon_dir = ROOT / "Resources/Mac/Assets.xcassets/AppIcon.appiconset"
     ipad_asset_dir = ROOT / "Resources/iPad/Assets.xcassets/AppIcon.appiconset"
     ipad_icons_dir = ROOT / "Resources/iPad/AppIcons"
-    menubar_dir = ROOT / "Resources/Mac/Assets.xcassets/MenuBarMark.imageset"
 
     cleanup_unassigned_assets()
 
@@ -300,9 +299,6 @@ def main() -> None:
 
     for file_name in IOS_EXPORT_FILES:
         overwrite(base_icon, ipad_icons_dir / file_name, flatten=True)
-
-    for file_name in ("menubar-mark.png", "menubar-mark@2x.png"):
-        overwrite(make_menubar_icon(256), menubar_dir / file_name)
 
     write_preview(base_icon)
 

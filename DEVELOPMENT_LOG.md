@@ -1,5 +1,27 @@
 # Development Log
 
+## 2026-03-29
+
+- Mac host converted fully into a menu bar utility app:
+  - Replaced the standard app window entry with `MenuBarExtra`.
+  - Restored `LSUIElement = true` so the host stays out of the Dock and app switcher.
+  - Moved host startup to app initialization so the service stays alive even when the panel is closed.
+- Mac menu bar UI refreshed:
+  - Switched the status icon and header icon to the requested SF Symbol-based app mark with runtime fallback.
+  - Removed the old top status cards and tightened the panel layout to fit content height.
+  - Replaced bottom text actions with larger icon buttons and reduced surrounding padding.
+  - Added the compact left-side app mark back into the header with gray idle / green connected status treatment.
+- Mac cleanup:
+  - Removed the unused `MenuBarMark.imageset` asset set and stopped generating it from the icon helper script.
+  - Removed the unused `MacPDFView.swift` file.
+  - Changed the macOS development bundle identifier to `com.iipro.pdfmirror.mac.dev` so macOS menu bar state does not inherit from the earlier build.
+- iPad fixes:
+  - Added an explicit `UIApplicationSceneManifest` entry for the `PDFMirrorPad` scene delegate to remove the missing scene configuration warning.
+  - Replaced the invalid `document.badge.xmark` SF Symbol with `eraser`.
+- Mac refresh behavior hardening:
+  - Added refresh-in-progress locking and short throttling to the hosted-folder refresh action.
+  - Skip rebroadcasting the current snapshot when a manual refresh does not actually change the hosted library structure, reducing noisy repeat traffic during rapid clicks.
+
 ## 2026-03-27
 
 - Workflow rule added: after each code or UI change, restart the app(s) so the latest build is actually running before handing off.
