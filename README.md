@@ -73,6 +73,21 @@ You can launch it from Terminal with:
 open ~/Library/Developer/Xcode/DerivedData/PDFMirror-*/Build/Products/Debug/PDF\ Mirror\ Mac.app
 ```
 
+Install the latest macOS build into `/Applications`:
+
+```bash
+cp -R ~/Library/Developer/Xcode/DerivedData/PDFMirror-*/Build/Products/Debug/PDF\ Mirror\ Mac.app /Applications/
+open /Applications/PDF\ Mirror\ Mac.app
+```
+
+Replace an existing local install with the newest build:
+
+```bash
+rm -rf /Applications/PDF\ Mirror\ Mac.app
+cp -R ~/Library/Developer/Xcode/DerivedData/PDFMirror-*/Build/Products/Debug/PDF\ Mirror\ Mac.app /Applications/
+open /Applications/PDF\ Mirror\ Mac.app
+```
+
 ## Build And Run: iPad App
 
 In Xcode:
