@@ -23,6 +23,7 @@ final class MacHostViewModel: ObservableObject {
     @Published var pendingPairings: [PendingPairing] = []
     @Published var connectedPeers: [PeerDevice] = []
     @Published var syncConnectionState: ConnectionState = .unpaired
+    @Published var isRefreshingHostedFolder = false
 
     let syncService: HostSyncService
 
@@ -35,6 +36,7 @@ final class MacHostViewModel: ObservableObject {
     private var fileMonitor: FileChangeMonitor?
     private var cancellables: Set<AnyCancellable> = []
     private var hasStarted = false
+    private var lastHostedFolderRefreshAt: Date?
 
     init() {
         let deviceName = Host.current().localizedName ?? "PDF Mirror Host"
@@ -125,6 +127,15 @@ final class MacHostViewModel: ObservableObject {
     }
 
     func refreshHostedFolder() {
+        guard library != nil else { return }
+        guard !isRefreshingHostedFolder else { return }
+
+        if let lastHostedFolderRefreshAt, Date().timeIntervalSince(lastHostedFolderRefreshAt) < 0.75 {
+            return
+        }
+
+        isRefreshingHostedFolder = true
+        lastHostedFolderRefreshAt = Date()
         Task {
             await refreshHostedFolderContents()
         }
@@ -261,16 +272,10 @@ final class MacHostViewModel: ObservableObject {
     }
 
     var menuBarIconName: String {
-        if !pendingPairings.isEmpty {
-            return "wave.3.right.circle.fill"
+        if NSImage(systemSymbolName: "apple.meditate.square.stack.fill", accessibilityDescription: nil) != nil {
+            return "apple.meditate.square.stack.fill"
         }
-        if !connectedPeers.isEmpty {
-            return "iphone.gen3.radiowaves.left.and.right.circle.fill"
-        }
-        if library != nil {
-            return "folder.badge.person.crop.fill"
-        }
-        return "folder.badge.plus"
+        return "folder"
     }
 
     var connectionTint: NSColor {
@@ -361,6 +366,7 @@ final class MacHostViewModel: ObservableObject {
 
     private func refreshHostedFolderContents() async {
         guard let library else { return }
+        defer { isRefreshingHostedFolder = false }
 
         do {
             let directoryURL = try resolveDirectoryURL(from: library.directoryBookmark)
@@ -372,6 +378,13 @@ final class MacHostViewModel: ObservableObject {
                 let refreshedSelection = refreshedLibrary.documents.first(where: { $0.fileName == selectedDocument.fileName })
             {
                 refreshedLibrary.selectedDocumentID = refreshedSelection.documentID
+            }
+
+            if isEquivalentLibraryStructure(refreshedLibrary, to: library) {
+                self.library = refreshedLibrary
+                syncService.clearLastError()
+                fileError = nil
+                return
             }
 
             try await loadLibrary(refreshedLibrary)
@@ -625,6 +638,18 @@ final class MacHostViewModel: ObservableObject {
             annotationVersion: currentSession.annotationVersion
         )
         syncService.updateSnapshot(snapshot)
+    }
+
+    private func isEquivalentLibraryStructure(_ lhs: HostedLibrarySession, to rhs: HostedLibrarySession) -> Bool {
+        guard lhs.selectedDocumentID == rhs.selectedDocumentID else { return false }
+        guard lhs.documents.count == rhs.documents.count else { return false }
+
+        return zip(lhs.documents, rhs.documents).allSatisfy { left, right in
+            left.documentID == right.documentID &&
+            left.fileName == right.fileName &&
+            left.pdfVersion == right.pdfVersion &&
+            left.annotationVersion == right.annotationVersion
+        }
     }
 
     private var exportFileName: String {

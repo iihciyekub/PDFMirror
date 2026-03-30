@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		026B4C8AFB33BC4174166D8D /* AppIcon20x20.png in Resources */ = {isa = PBXBuildFile; fileRef = 3FC29AA6F60485D9BA1A2DA2 /* AppIcon20x20.png */; };
-		060A01D117509DEDD967A92B /* MacPDFView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30ECFB80FCB6A8294A15FE76 /* MacPDFView.swift */; };
 		0757714BC3629D40A030830F /* AppIcon20x20@3x.png in Resources */ = {isa = PBXBuildFile; fileRef = C4423869455C5764035B12C2 /* AppIcon20x20@3x.png */; };
 		096C87998AF110078132577B /* AppIcon76x76.png in Resources */ = {isa = PBXBuildFile; fileRef = 21242ECB91FE68780A618C39 /* AppIcon76x76.png */; };
 		0B44417B5FFBB2BCD2A2E9A4 /* PDFMirrorShared.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0B820670FB28B7E53A2B1DE8 /* PDFMirrorShared.framework */; };
@@ -93,7 +92,6 @@
 		19E6EB557840BDA166728C79 /* PDFMirrorMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PDFMirrorMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C50A0926C5B23EDE48F105D /* IPadClientViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadClientViewModel.swift; sourceTree = "<group>"; };
 		21242ECB91FE68780A618C39 /* AppIcon76x76.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = AppIcon76x76.png; sourceTree = "<group>"; };
-		30ECFB80FCB6A8294A15FE76 /* MacPDFView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacPDFView.swift; sourceTree = "<group>"; };
 		36658458FC124ECD84DCA0B6 /* PDFMirrorPad.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PDFMirrorPad.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3F43C7E7B67827B7F929E78C /* AppIcon76x76@2x.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "AppIcon76x76@2x.png"; sourceTree = "<group>"; };
 		3FC29AA6F60485D9BA1A2DA2 /* AppIcon20x20.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = AppIcon20x20.png; sourceTree = "<group>"; };
@@ -232,7 +230,6 @@
 				BEB81EF30EAC96D1BAEA0AB4 /* FileChangeMonitor.swift */,
 				C60DBAA1D7105FCF71B7C101 /* MacHostViewModel.swift */,
 				79D942DF3C74943277637CB3 /* MacMenuBarView.swift */,
-				30ECFB80FCB6A8294A15FE76 /* MacPDFView.swift */,
 				642B5669038DE97D20D3EAD5 /* PDFMirrorMacApp.swift */,
 			);
 			name = MacApp;
@@ -391,7 +388,6 @@
 				F96D39A2F85F1BFE37C25697 /* FileChangeMonitor.swift in Sources */,
 				95D06939463C42D376B1730F /* MacHostViewModel.swift in Sources */,
 				E2E81A7E576BAEF6BB1A9AED /* MacMenuBarView.swift in Sources */,
-				060A01D117509DEDD967A92B /* MacPDFView.swift in Sources */,
 				D535F5AF06827E7EB00811FD /* PDFMirrorMacApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -613,7 +609,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.mac;
+				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.mac.dev;
 				PRODUCT_NAME = "PDF Mirror Mac";
 				SDKROOT = macosx;
 			};
@@ -686,7 +682,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.mac;
+				PRODUCT_BUNDLE_IDENTIFIER = com.iipro.pdfmirror.mac.dev;
 				PRODUCT_NAME = "PDF Mirror Mac";
 				SDKROOT = macosx;
 			};

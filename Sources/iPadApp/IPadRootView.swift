@@ -54,60 +54,10 @@ struct IPadRootView: View {
                         }
                     }
             } else {
-                NavigationStack {
-                    VStack(spacing: 20) {
-                        Text(viewModel.appTitle)
-                            .font(.largeTitle.weight(.semibold))
-
-                        if let pairingCode = viewModel.pairingCode {
-                            Text(pairingCode)
-                                .font(.system(size: 44, weight: .bold, design: .monospaced))
-                            Text(viewModel.pairingSubmitted ? "Waiting for Mac to approve this iPad." : "Confirm this pairing code, then approve it on the Mac.")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: 360)
-
-                            Button(viewModel.pairingSubmitted ? "Confirmed on iPad" : "Confirm Pairing Code") {
-                                viewModel.confirmPairing()
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .disabled(viewModel.pairingSubmitted)
-                        } else {
-                            if viewModel.availableHosts.isEmpty {
-                                ContentUnavailableView(
-                                    "Searching for Mac Host",
-                                    systemImage: "wifi",
-                                    description: Text("Open the Mac app on the same Wi-Fi network and choose a folder of PDFs.")
-                                )
-                            } else {
-                                List(viewModel.availableHosts) { host in
-                                    Button {
-                                        viewModel.connect(to: host)
-                                    } label: {
-                                        HStack {
-                                            Image(systemName: "desktopcomputer")
-                                            Text(host.name)
-                                            Spacer()
-                                            Text("Connect")
-                                                .foregroundStyle(.secondary)
-                                        }
-                                    }
-                                }
-                                .scrollContentBackground(.hidden)
-                            }
-                        }
-
-                        if let lastError = viewModel.lastError {
-                            Text(lastError)
-                                .foregroundStyle(.red)
-                        }
-                    }
-                    .padding(32)
-                }
+                deviceSelectionView
             }
         }
-        .background(Color.black.ignoresSafeArea())
+        .background(rootBackgroundColor.ignoresSafeArea())
         .statusBar(hidden: true)
         .persistentSystemOverlays(.hidden)
         .toolbar(.hidden, for: .navigationBar)
@@ -147,6 +97,68 @@ struct IPadRootView: View {
         }
     }
 
+    private var rootBackgroundColor: Color {
+        viewModel.document == nil ? Color(uiColor: .systemBackground) : .black
+    }
+
+    private var deviceSelectionView: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                Text(viewModel.appTitle)
+                    .font(.largeTitle.weight(.semibold))
+
+                if let pairingCode = viewModel.pairingCode {
+                    Text(pairingCode)
+                        .font(.system(size: 44, weight: .bold, design: .monospaced))
+                    Text(viewModel.pairingSubmitted ? "Waiting for Mac to approve this iPad." : "Confirm this pairing code, then approve it on the Mac.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: 360)
+
+                    Button(viewModel.pairingSubmitted ? "Confirmed on iPad" : "Confirm Pairing Code") {
+                        viewModel.confirmPairing()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(viewModel.pairingSubmitted)
+                } else if viewModel.availableHosts.isEmpty {
+                    ContentUnavailableView(
+                        "Searching for Mac Host",
+                        systemImage: "wifi",
+                        description: Text("Open the Mac app on the same Wi-Fi network and choose a folder of PDFs.")
+                    )
+                    .symbolRenderingMode(.hierarchical)
+                    .foregroundStyle(.primary, .secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    List(viewModel.availableHosts) { host in
+                        Button {
+                            viewModel.connect(to: host)
+                        } label: {
+                            HStack {
+                                Image(systemName: "desktopcomputer")
+                                Text(host.name)
+                                Spacer()
+                                Text("Connect")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    .scrollContentBackground(.hidden)
+                    .background(Color(uiColor: .systemBackground))
+                }
+
+                if let lastError = viewModel.lastError {
+                    Text(lastError)
+                        .foregroundStyle(.red)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .padding(32)
+            .background(Color(uiColor: .systemBackground))
+        }
+    }
+
     @ViewBuilder
     private var documentChrome: some View {
         VStack {
@@ -175,6 +187,14 @@ struct IPadRootView: View {
                         }
                         .buttonStyle(.bordered)
                     }
+
+                    Button {
+                        viewModel.disconnectFromHost()
+                    } label: {
+                        Label("Disconnect", systemImage: "cable.connector.slash")
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.red)
 
                     Button(viewModel.isSaving ? "Saving..." : "Save") {
                         viewModel.saveInk()
@@ -210,7 +230,7 @@ struct IPadRootView: View {
                     Button {
                         pendingClearAction = .currentPage
                     } label: {
-                        Label("Clear Page", systemImage: "document.badge.xmark")
+                        Label("Clear Page", systemImage: "eraser")
                     }
                     .buttonStyle(.bordered)
                     .disabled(!viewModel.isDrawingModeEnabled)

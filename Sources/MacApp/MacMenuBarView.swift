@@ -5,35 +5,40 @@ struct MacMenuBarView: View {
     @ObservedObject var viewModel: MacHostViewModel
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                header
-                statusSection
-                folderSection
-                connectedPeersSection
-                pairingSection
-                launchAtLoginSection
-                actionSection
-                errorSection
-            }
-            .padding(20)
+        VStack(alignment: .leading, spacing: 14) {
+            header
+            folderSection
+            connectedPeersSection
+            pairingSection
+            launchAtLoginSection
+            actionSection
+            errorSection
         }
-        .frame(minWidth: 420, minHeight: 560, alignment: .topLeading)
+        .padding(16)
+        .frame(width: 400, alignment: .topLeading)
         .background(Color(nsColor: .windowBackgroundColor))
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image("MenuBarMark")
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 30, height: 30)
-                .foregroundStyle(Color(nsColor: viewModel.connectionTint))
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: viewModel.menuBarIconName)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(Color(nsColor: headerIconTint))
+                .frame(width: 28, height: 28)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text("PDF Mirror Host")
-                    .font(.title3.weight(.semibold))
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text("PDF Mirror Host")
+                        .font(.title3.weight(.semibold))
+
+                    Text(headerStatusText)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Color(nsColor: headerIconTint))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Color(nsColor: headerIconTint).opacity(0.12))
+                        .clipShape(Capsule())
+                }
 
                 Text(viewModel.connectionSummary)
                     .font(.subheadline)
@@ -51,30 +56,16 @@ struct MacMenuBarView: View {
         }
     }
 
-    private var statusSection: some View {
-        HStack(spacing: 10) {
-            StatusCard(
-                title: "Host",
-                value: viewModel.libraryStatusSummary,
-                tint: viewModel.libraryStatusTint
-            )
+    private var headerIconTint: NSColor {
+        viewModel.connectedPeers.isEmpty ? .secondaryLabelColor : .systemGreen
+    }
 
-            StatusCard(
-                title: "Devices",
-                value: "\(viewModel.connectedPeers.count)",
-                tint: viewModel.connectedPeers.isEmpty ? .secondaryLabelColor : .systemGreen
-            )
-
-            StatusCard(
-                title: "Pairing",
-                value: "\(viewModel.pendingPairings.count)",
-                tint: viewModel.pendingPairings.isEmpty ? .secondaryLabelColor : .systemOrange
-            )
-        }
+    private var headerStatusText: String {
+        viewModel.connectedPeers.isEmpty ? "Idle" : "Connected"
     }
 
     private var folderSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Text("Hosted Folder")
                     .font(.headline)
@@ -89,10 +80,16 @@ struct MacMenuBarView: View {
                     Button {
                         viewModel.refreshHostedFolder()
                     } label: {
-                        Image(systemName: "arrow.clockwise")
+                        if viewModel.isRefreshingHostedFolder {
+                            ProgressView()
+                                .controlSize(.small)
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                        }
                     }
                     .buttonStyle(.bordered)
                     .controlSize(.small)
+                    .disabled(viewModel.isRefreshingHostedFolder)
                     .help("Refresh Folder")
                 }
             }
@@ -109,7 +106,7 @@ struct MacMenuBarView: View {
     @ViewBuilder
     private var connectedPeersSection: some View {
         if !viewModel.connectedPeers.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 Text("Connected Devices")
                     .font(.headline)
 
@@ -134,7 +131,7 @@ struct MacMenuBarView: View {
     @ViewBuilder
     private var pairingSection: some View {
         if !viewModel.pendingPairings.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 10) {
                 Text("Pending Pairing")
                     .font(.headline)
 
@@ -168,7 +165,7 @@ struct MacMenuBarView: View {
     }
 
     private var launchAtLoginSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             Text("Preferences")
                 .font(.headline)
 
@@ -188,34 +185,42 @@ struct MacMenuBarView: View {
     }
 
     private var actionSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Actions")
                 .font(.headline)
 
-            HStack {
-                Button(viewModel.library == nil ? "Choose Folder" : "Change Folder") {
+            HStack(spacing: 8) {
+                ActionIconButton(
+                    systemName: viewModel.library == nil ? "folder.badge.plus" : "folder",
+                    helpText: viewModel.library == nil ? "Choose Folder" : "Change Folder",
+                    prominence: .primary
+                ) {
                     viewModel.chooseDirectory()
                 }
-                .buttonStyle(.borderedProminent)
-
-                Spacer(minLength: 0)
 
                 if viewModel.library != nil {
-                    Button("Reveal in Finder") {
+                    ActionIconButton(
+                        systemName: "safari",
+                        helpText: "Reveal In Finder"
+                    ) {
                         viewModel.revealCurrentFileInFinder()
                     }
                 }
-            }
 
-            HStack {
-                Button("Clear Folder", role: .destructive) {
+                ActionIconButton(
+                    systemName: "trash",
+                    helpText: "Clear Folder",
+                    isDisabled: viewModel.library == nil
+                ) {
                     viewModel.clearSelection()
                 }
-                .disabled(viewModel.library == nil)
 
                 Spacer(minLength: 0)
 
-                Button("Quit PDF Mirror") {
+                ActionIconButton(
+                    systemName: "power",
+                    helpText: "Quit PDF Mirror"
+                ) {
                     NSApplication.shared.terminate(nil)
                 }
             }
@@ -239,36 +244,46 @@ struct MacMenuBarView: View {
     }
 }
 
-private struct StatusCard: View {
-    let title: String
-    let value: String
-    let tint: NSColor
+private struct ActionIconButton: View {
+    enum Prominence {
+        case standard
+        case primary
+    }
 
+    let systemName: String
+    let helpText: String
+    var prominence: Prominence = .standard
+    var isDisabled = false
+    let action: () -> Void
+
+    @ViewBuilder
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.caption)
-                .foregroundStyle(.secondary)
-
-            Text(value)
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(Color(nsColor: tint))
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+        if prominence == .primary {
+            buttonLabel
+                .buttonStyle(.borderedProminent)
+        } else {
+            buttonLabel
+                .buttonStyle(.bordered)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .background(Color.secondary.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var buttonLabel: some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 16, weight: .semibold))
+                .frame(width: 28, height: 28)
+        }
+        .controlSize(.small)
+        .help(helpText)
+        .disabled(isDisabled)
     }
 }
 
 private extension View {
     func panelSectionStyle() -> some View {
-        padding(14)
+        padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.secondary.opacity(0.08))
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }

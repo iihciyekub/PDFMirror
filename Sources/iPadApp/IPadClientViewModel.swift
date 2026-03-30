@@ -9,10 +9,6 @@ import UIKit
 
 @MainActor
 final class IPadClientViewModel: ObservableObject {
-    private enum AutoConnectPreference {
-        static let preferredHostNameKey = "PDFMirrorPad.preferredHostName"
-    }
-
     enum InkColorOption: String, CaseIterable, Identifiable {
         case red
         case blue
@@ -75,18 +71,15 @@ final class IPadClientViewModel: ObservableObject {
     let overlayController = AnnotationOverlayController()
 
     private let identityStore = DeviceIdentityStore(namespace: "PDFMirrorPad")
-    private let defaults = UserDefaults.standard
     private let shouldAutoConnect = ProcessInfo.processInfo.environment["PDFMIRROR_AUTO_CONNECT"] == "1"
     private let shouldAutoConfirmPairing = ProcessInfo.processInfo.environment["PDFMIRROR_AUTO_CONFIRM_PAIRING"] == "1"
     private var cancellables: Set<AnyCancellable> = []
     private var currentSnapshot: DocumentSnapshotPayload?
     private var savedLayer: AnnotationLayer?
     private var attemptedAutoConnectHostID: String?
-
-    private var preferredHostName: String? {
-        get { defaults.string(forKey: AutoConnectPreference.preferredHostNameKey) }
-        set { defaults.set(newValue, forKey: AutoConnectPreference.preferredHostNameKey) }
-    }
+    private var currentHostName: String?
+    private var reconnectableHostName: String?
+    private var shouldResumeConnection = false
 
     init() {
         let deviceName = UIDevice.current.name
@@ -110,6 +103,9 @@ final class IPadClientViewModel: ObservableObject {
     }
 
     func connect(to host: DiscoveredHost) {
+        currentHostName = host.name
+        shouldResumeConnection = false
+        lastError = nil
         syncService.connect(to: host)
     }
 
@@ -196,13 +192,23 @@ final class IPadClientViewModel: ObservableObject {
         setDrawingModeEnabled(!isDrawingModeEnabled)
     }
 
-    func disconnectFromHost() {
+    func disconnectFromHost(clearDocument: Bool = true, preserveReconnectTarget: Bool = false) {
+        if !preserveReconnectTarget {
+            reconnectableHostName = nil
+        }
+        shouldResumeConnection = false
         syncService.disconnect()
         attemptedAutoConnectHostID = nil
+        currentHostName = nil
         setDrawingModeEnabled(false)
+        if clearDocument {
+            clearLoadedDocumentState()
+        }
     }
 
     func resumeAutoConnectIfNeeded() {
+        guard reconnectableHostName != nil || shouldAutoConnect else { return }
+        shouldResumeConnection = reconnectableHostName != nil
         attemptedAutoConnectHostID = nil
         autoConnectIfNeeded(with: availableHosts)
     }
@@ -235,7 +241,7 @@ final class IPadClientViewModel: ObservableObject {
                 guard let self else { return }
                 if host != nil {
                     self.pairingSubmitted = false
-                    self.preferredHostName = host?.name
+                    self.currentHostName = host?.name
                 }
             }
             .store(in: &cancellables)
@@ -281,6 +287,7 @@ final class IPadClientViewModel: ObservableObject {
         selectedDocumentID = snapshot.documentID
         fileName = snapshot.fileName
         document = PDFDocument(data: snapshot.pdfData)
+        reconnectableHostName = currentHostName
         overlayController.loadPersistedLayer(snapshot.annotationLayer, documentID: snapshot.documentID)
         setDrawingModeEnabled(false)
         hasUnsavedInk = false
@@ -315,14 +322,15 @@ final class IPadClientViewModel: ObservableObject {
     }
 
     private func autoConnectIfNeeded(with hosts: [DiscoveredHost]) {
+        guard shouldResumeConnection || shouldAutoConnect else { return }
         guard pairingCode == nil else { return }
 
-        let preferredHost = preferredHostName.flatMap { preferredHostName in
-            hosts.first { $0.name == preferredHostName }
+        let reconnectableHost = reconnectableHostName.flatMap { reconnectableHostName in
+            hosts.first { $0.name == reconnectableHostName }
         }
         let fallbackHost = shouldAutoConnect && hosts.count == 1 ? hosts.first : nil
 
-        guard let host = preferredHost ?? fallbackHost else { return }
+        guard let host = reconnectableHost ?? fallbackHost else { return }
         guard attemptedAutoConnectHostID == nil else { return }
         attemptedAutoConnectHostID = host.id
         connect(to: host)
@@ -333,5 +341,21 @@ final class IPadClientViewModel: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
             self?.confirmPairing()
         }
+    }
+
+    private func clearLoadedDocumentState() {
+        currentSnapshot = nil
+        savedLayer = nil
+        document = nil
+        availableDocuments = []
+        selectedDocumentID = nil
+        pairingCode = nil
+        pairingSubmitted = false
+        fileName = "Waiting for Mac"
+        hasUnsavedInk = false
+        isSaving = false
+        canUndoInk = false
+        lastError = nil
+        overlayController.resetDocumentState()
     }
 }
