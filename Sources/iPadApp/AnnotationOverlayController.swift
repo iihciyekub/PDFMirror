@@ -93,6 +93,31 @@ final class AnnotationOverlayController: NSObject, PKCanvasViewDelegate, PKToolP
         restoreWorkingLayerToVisibleCanvases()
     }
 
+    func resetDocumentState() {
+        if let activeCanvas {
+            activeToolPicker?.setVisible(false, forFirstResponder: activeCanvas)
+            activeCanvas.resignFirstResponder()
+        }
+
+        for canvas in pageCanvases.values {
+            activeToolPicker?.removeObserver(canvas)
+            canvas.delegate = nil
+            canvas.drawing = PKDrawing()
+        }
+
+        activeToolPicker?.removeObserver(self)
+        activeToolPicker = nil
+        activeCanvas = nil
+        pageCanvases.removeAll()
+        pdfView = nil
+        currentDocumentID = nil
+        persistedAnnotationLayer = nil
+        workingAnnotationLayer = nil
+        isRestoringCanvasState = false
+        onCanvasDirtyChange?(false)
+        onUndoAvailabilityChange?(false)
+    }
+
     func clearAll() {
         guard var layer = workingAnnotationLayer ?? emptyWorkingLayer() else { return }
         layer.strokes = []

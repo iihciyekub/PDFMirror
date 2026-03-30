@@ -1,5 +1,17 @@
 # Development Log
 
+## 2026-03-30
+
+- iPad connection flow update:
+  - Stopped auto-connecting immediately on app launch so the iPad now stays on the device picker and lets the user choose a host explicitly.
+  - Limited auto-reconnect to the active session flow instead of restoring a previously remembered host on every cold launch.
+  - Added a `Disconnect` action in the PDF preview chrome so the user can leave the current host session and switch to another Mac without relaunching the app.
+- iPad startup display fix:
+  - Reworked the non-document root background so the empty host-search screen uses the normal system background instead of appearing as a full black screen when no host is available.
+  - Expanded the empty-state layout to fill the available space so the startup guidance remains visible during host discovery.
+- iPad session cleanup hardening:
+  - Added explicit overlay/document state reset when disconnecting from the host so old PDF and annotation state do not linger after returning to the device picker.
+
 ## 2026-03-29
 
 - Mac host converted fully into a menu bar utility app:

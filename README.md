@@ -11,6 +11,7 @@ PDF Mirror is a two-device PDF workflow for macOS and iPadOS:
 - The macOS app currently runs as a menu bar utility app with no Dock icon.
 - The macOS host opens from the menu bar as a compact panel: folder hosting, pairing, connected devices, launch-at-login, and icon-first actions.
 - The iPad app remains the reading and annotation client.
+- The iPad app now opens to a visible host-selection screen, requires the user to choose which Mac to connect to, and exposes an in-preview disconnect action for switching hosts.
 
 ## Project Layout
 
@@ -27,10 +28,11 @@ PDF Mirror is a two-device PDF workflow for macOS and iPadOS:
 1. Open `PDFMirrorMac`.
 2. Choose a folder containing PDFs.
 3. Open `PDFMirrorPad` on the same local network.
-4. Select the Mac host on iPad.
+4. Wait for the host list to appear, then select the Mac host on iPad.
 5. Confirm the pairing code on iPad.
 6. Accept the pending pairing in the Mac menu bar panel.
 7. Open a PDF on iPad, annotate it, and save the ink back to the Mac.
+8. Use `Disconnect` from the iPad PDF preview chrome whenever you want to leave the current host and pick a different Mac.
 
 ## Build Setup
 
@@ -120,6 +122,7 @@ xcodebuild -project PDFMirror.xcodeproj -scheme PDFMirrorPad -showdestinations
 - Mac and iPad must be on the same local network.
 - Apple Pencil annotation is only relevant on iPad hardware.
 - The macOS app is the host; the iPad app is the client.
+- If no Mac host is currently discoverable, the iPad app should show a visible `Searching for Mac Host` empty state rather than a blank black launch screen.
 - `PDF Mirror Mac` is expected to stay in the menu bar and not appear in the Dock.
 - If you change `project.yml`, regenerate the Xcode project before building.
 

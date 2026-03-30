@@ -33,7 +33,7 @@ final class PDFMirrorPadSceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func sceneDidEnterBackground(_ scene: UIScene) {
-        viewModel.disconnectFromHost()
+        viewModel.disconnectFromHost(preserveReconnectTarget: true)
     }
 
     func sceneWillEnterForeground(_ scene: UIScene) {
